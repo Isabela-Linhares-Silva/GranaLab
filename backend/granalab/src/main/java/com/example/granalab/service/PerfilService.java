@@ -49,7 +49,7 @@ public class PerfilService {
 
         if (usuario.getTipoPerfil() == TipoPerfil.ALUNO) {
             if (request.isEscolaAtuaInformada()) {
-                throw erro("DADOS_INVALIDOS", "Instituição/escola não se aplica ao perfil Aluno");
+                throw erro("DADOS_INVALIDOS", "Instituição/escola não se aplica ao perfil Aluno", "escolaAtua");
             }
             aluno = alunoRepository.findById(idUser)
                     .orElseThrow(() -> new IllegalStateException("Perfil Aluno não encontrado"));
@@ -57,7 +57,7 @@ public class PerfilService {
             if (request.isGeneroInformado()) genero = validarGenero(request.getGenero());
         } else if (usuario.getTipoPerfil() == TipoPerfil.MENTOR) {
             if (request.isDataNascimentoInformada() || request.isGeneroInformado()) {
-                throw erro("DADOS_INVALIDOS", "Data de nascimento e gênero não se aplicam ao perfil Mentor");
+                throw erro("DADOS_INVALIDOS", "Data de nascimento e gênero não se aplicam ao perfil Mentor", "dataNascimento");
             }
             mentor = mentorRepository.findById(idUser)
                     .orElseThrow(() -> new IllegalStateException("Perfil Mentor não encontrado"));
@@ -108,54 +108,54 @@ public class PerfilService {
     }
 
     private String validarNome(String nome, Usuario usuario) {
-        if (nome == null || nome.isBlank()) throw erro("DADOS_INVALIDOS", "Nome é obrigatório");
+        if (nome == null || nome.isBlank()) throw erro("DADOS_INVALIDOS", "Nome é obrigatório", "nome");
         String normalizado = nome.trim();
         if (normalizado.length() < 5 || normalizado.length() > 100) {
-            throw erro("DADOS_INVALIDOS", "Nome deve possuir entre 5 e 100 caracteres");
+            throw erro("DADOS_INVALIDOS", "Nome deve possuir entre 5 e 100 caracteres", "nome");
         }
         if (!normalizado.equals(usuario.getNome())
                 && usuarioRepository.existsByNomeAndIdUserNot(normalizado, usuario.getIdUser())) {
-            throw new ErroPerfilException("NOME_DUPLICADO", "Nome já está em uso (EX001)", HttpStatus.CONFLICT);
+            throw new ErroPerfilException("NOME_DUPLICADO", "Nome já está em uso (EX001)", HttpStatus.CONFLICT, "nome");
         }
         return normalizado;
     }
 
     private String validarAvatar(String avatar) {
         if (avatar == null || !avatarCatalog.contem(avatar)) {
-            throw erro("AVATAR_INVALIDO", "Avatar inválido: selecione uma opção do catálogo");
+            throw erro("AVATAR_INVALIDO", "Avatar inválido: selecione uma opção do catálogo", "urlAvatar");
         }
         return avatar;
     }
 
     private LocalDate validarDataNascimento(String valor) {
-        if (valor == null || valor.isBlank()) throw erro("DADOS_INVALIDOS", "Data de nascimento é obrigatória");
+        if (valor == null || valor.isBlank()) throw erro("DADOS_INVALIDOS", "Data de nascimento é obrigatória", "dataNascimento");
         try {
             LocalDate data = LocalDate.parse(valor);
             if (!data.isBefore(LocalDate.now())) {
-                throw erro("DADOS_INVALIDOS", "Data de nascimento não pode ser futura ou igual à data atual");
+                throw erro("DADOS_INVALIDOS", "Data de nascimento não pode ser futura ou igual à data atual", "dataNascimento");
             }
             return data;
         } catch (DateTimeParseException ex) {
-            throw erro("DADOS_INVALIDOS", "Data de nascimento inválida; use o formato AAAA-MM-DD");
+            throw erro("DADOS_INVALIDOS", "Data de nascimento inválida; use o formato AAAA-MM-DD", "dataNascimento");
         }
     }
 
     private Genero validarGenero(String valor) {
-        if (valor == null) throw erro("DADOS_INVALIDOS", "Gênero é obrigatório");
+        if (valor == null) throw erro("DADOS_INVALIDOS", "Gênero é obrigatório", "genero");
         try {
             return Genero.valueOf(valor);
         } catch (IllegalArgumentException ex) {
-            throw erro("DADOS_INVALIDOS", "Gênero inválido; valores aceitos: M, F ou O");
+            throw erro("DADOS_INVALIDOS", "Gênero inválido; valores aceitos: M, F ou O", "genero");
         }
     }
 
     private void validarEscola(String escola) {
         if (escola != null && escola.trim().length() > 100) {
-            throw erro("DADOS_INVALIDOS", "Instituição/escola deve ter no máximo 100 caracteres");
+            throw erro("DADOS_INVALIDOS", "Instituição/escola deve ter no máximo 100 caracteres", "escolaAtua");
         }
     }
 
-    private ErroPerfilException erro(String codigo, String mensagem) {
-        return new ErroPerfilException(codigo, mensagem, HttpStatus.BAD_REQUEST);
+    private ErroPerfilException erro(String codigo, String mensagem, String campo) {
+        return new ErroPerfilException(codigo, mensagem, HttpStatus.BAD_REQUEST, campo);
     }
 }
