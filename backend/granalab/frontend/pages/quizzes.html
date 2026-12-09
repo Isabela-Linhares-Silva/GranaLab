@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GranaLab - Quizzes</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../resources/css/style.css">
+    <link rel="stylesheet" href="../resources/css/quizzes.css">
+</head>
+
+<body class="pagina-quizzes">
+
+    <!-- Cabeçalho -->
+    <header class="navbar-principal">
+
+        <a href="menu.html" aria-label="Menu principal">
+            <img src="../resources/img/Monograma.png"
+                 alt="Logo GranaLab"
+                 class="logo-nav-img">
+        </a>
+
+        <div class="usuario-dropdown-container">
+
+            <button type="button"
+                    class="trigger-dropdown"
+                    id="dropdown-toggle"
+                    aria-label="Abrir menu do usuário"
+                    aria-controls="user-menu"
+                    aria-expanded="false">
+
+                <img src="../resources/img/Tartaruga.jpeg"
+                     alt="Avatar do usuário"
+                     class="avatar-nav-img"
+                     id="avatar-menu">
+
+                <span class="seta-dropdown">⌄</span>
+            </button>
+
+            <div class="menu-dropdown-card" id="user-menu" hidden>
+
+                <div class="dropdown-header">
+                    <img src="../resources/img/Tartaruga.jpeg"
+                         alt="Avatar"
+                         class="avatar-dropdown-img"
+                         id="avatar-dropdown-menu">
+
+                    <span class="dropdown-username"
+                          id="nome-dropdown-menu">@usuario</span>
+
+                    <span class="dropdown-tipoperfil"
+                          id="tipo-dropdown-menu">Aluno</span>
+                </div>
+
+                <hr class="dropdown-divisor">
+
+                <ul class="dropdown-links">
+                    <li>
+                        <a href="menu.html">Menu principal</a>
+                    </li>
+                    <li>
+                        <a href="editarPerfil.html">Editar perfil</a>
+                    </li>
+                    <li>
+                        <a href="../index.html"
+                           class="link-sair"
+                           id="sair-quiz">Sair</a>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+    </header>
+
+    <main class="quiz-container">
+
+        <!-- TELA 1: LISTA DE QUIZZES -->
+        <section id="tela-lista">
+
+            <div class="quiz-cabecalho">
+                <a href="menu.html"
+                   class="quiz-voltar"
+                   aria-label="Voltar ao menu">←</a>
+
+                <h1 id="titulo-lista" tabindex="-1">Quizzes</h1>
+            </div>
+
+            <p class="quiz-subtitulo">
+                Escolha um quiz para começar.
+            </p>
+
+            <div class="lista-quizzes">
+
+                <!-- Quiz 1 -->
+                <button type="button"
+                        class="quiz-card"
+                        data-quiz="dinheiro">
+
+                    <div class="quiz-icone icone-ciano">
+                        <svg viewBox="0 0 48 48"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M5 15L38 6V15"/>
+                            <rect x="5" y="15" width="37" height="28" rx="3"/>
+                            <path d="M42 25H33A5 5 0 0 0 33 35H42"/>
+                            <circle cx="34" cy="30" r="1"/>
+                        </svg>
+                    </div>
+
+                    <div class="quiz-card-texto">
+                        <h2>Seu dinheiro no dia a dia</h2>
+
+                        <p>
+                            <span class="total-questoes">5 questões</span>
+                            ·
+                            <span class="quiz-status">○ A fazer</span>
+                        </p>
+                    </div>
+
+                    <span class="quiz-seta" aria-hidden="true">›</span>
+                </button>
+
+                <!-- Quiz 2 -->
+                <button type="button"
+                        class="quiz-card"
+                        data-quiz="necessidade">
+
+                    <div class="quiz-icone icone-amarelo">
+                        <svg viewBox="0 0 48 48"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M9 17H39L43 43H5Z"/>
+                            <path d="M16 22V12A8 8 0 0 1 32 12V22"/>
+                            <path d="M24 35C7 25 20 19 24 27C28 19 41 25 24 35Z"/>
+                        </svg>
+                    </div>
+
+                    <div class="quiz-card-texto">
+                        <h2>Necessidade ou desejo?</h2>
+
+                        <p>
+                            <span class="total-questoes">6 questões</span>
+                            ·
+                            <span class="quiz-status">○ A fazer</span>
+                        </p>
+                    </div>
+
+                    <span class="quiz-seta" aria-hidden="true">›</span>
+                </button>
+
+                <!-- Quiz 3 -->
+                <button type="button"
+                        class="quiz-card"
+                        data-quiz="anuncios">
+
+                    <div class="quiz-icone icone-roxo">
+                        <svg viewBox="0 0 48 48"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M5 19L34 7V36L5 25Z"/>
+                            <path d="M11 28L16 43H23L19 31"/>
+                            <path d="M39 13L44 9M40 21H46M39 29L44 33"/>
+                        </svg>
+                    </div>
+
+                    <div class="quiz-card-texto">
+                        <h2>Por trás dos anúncios</h2>
+
+                        <p>
+                            <span class="total-questoes">4 questões</span>
+                            ·
+                            <span class="quiz-status">○ A fazer</span>
+                        </p>
+                    </div>
+
+                    <span class="quiz-seta" aria-hidden="true">›</span>
+                </button>
+
+            </div>
+        </section>
+
+
+        <!-- TELA 2: PERGUNTAS -->
+        <section id="tela-pergunta" hidden>
+
+            <div class="quiz-cabecalho">
+                <button type="button"
+                        class="quiz-voltar"
+                        id="voltar-lista"
+                        aria-label="Voltar aos quizzes">←</button>
+
+                <h1 id="titulo-quiz"></h1>
+            </div>
+
+            <div class="quiz-informacoes">
+
+                <span id="contador-questoes">
+                    Questão 1 de 5
+                </span>
+
+                <div class="quiz-cronometro">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 6V12H17"/>
+                    </svg>
+
+                    <span id="cronometro">00:00</span>
+                </div>
+
+            </div>
+
+            <progress class="barra-progresso"
+                      id="barra-progresso"
+                      value="1"
+                      max="5"
+                      aria-label="Progresso do quiz">
+            </progress>
+
+            <div class="questao-card">
+
+                <h2 id="texto-pergunta" tabindex="-1"></h2>
+
+                <div class="lista-alternativas"
+                     id="lista-alternativas">
+                    <!-- Alternativas geradas pelo JavaScript -->
+                </div>
+
+                <div id="feedback-questao"
+                     class="feedback-questao"
+                     aria-live="polite"
+                     hidden>
+
+                    <p id="explicacao-resposta"></p>
+
+                    <button type="button"
+                            class="quiz-botao"
+                            id="proxima-questao">
+                        Próxima questão →
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- TELA 3: RESULTADO -->
+        <section id="tela-resultado"
+                 class="quiz-resultado"
+                 hidden>
+
+            <div class="resultado-icone">
+                <svg viewBox="0 0 48 48"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <circle cx="24" cy="24" r="21"/>
+                    <path d="M14 24L21 31L34 17"/>
+                </svg>
+            </div>
+
+            <p class="resultado-status">Quiz concluído</p>
+
+            <h1 id="titulo-resultado" tabindex="-1"></h1>
+
+            <div class="resultado-pontuacao">
+                <strong id="total-acertos">0/0</strong>
+                <span>acertos</span>
+            </div>
+
+            <p id="mensagem-resultado"></p>
+
+            <button type="button"
+                    class="quiz-botao"
+                    id="voltar-quizzes">
+                Voltar para os quizzes
+            </button>
+
+        </section>
+
+    </main>
+
+    <script src="../resources/js/quizzes.js" defer></script>
+
+</body>
+</html>
