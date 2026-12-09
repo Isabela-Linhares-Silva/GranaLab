@@ -20,7 +20,7 @@ Contrato de erros
 
 ### T001 - Padronizar erros acionáveis da API para os formulários
 - Camada: back-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T021 (TASKS-001) e T008 (TASKS-002-gerenciamento-de-perfil).
 - Critérios de conclusão:
   - Definir e documentar uma estrutura estável de resposta de erro compatível com o contrato existente, contendo código, mensagem e, quando aplicável, erros associados aos campos.
@@ -31,6 +31,23 @@ Contrato de erros
   - Retornar status HTTP coerentes com a categoria do erro, conforme a arquitetura, sem depender de a interface interpretar textos livres.
   - Não incluir stack traces, mensagens internas do banco, hash de senha ou outros dados sensíveis nas respostas.
   - Retornar uma mensagem segura e identificável para falhas inesperadas ou de persistência, sem indicar sucesso.
+
+#### Contrato de erro implementado
+
+As respostas de erro mantêm os campos já existentes (`sucesso`, `codigo` e `erro`) e acrescentam `campos` apenas quando a resposta puder ser associada a um ou mais atributos do DTO. `erro` contém a mensagem destinada à interface; `codigo` é o identificador estável para tratamento programático. Os nomes em `campos` correspondem às propriedades recebidas pela API.
+
+```json
+{
+  "sucesso": false,
+  "codigo": "EX003",
+  "erro": "E-mail já está em uso",
+  "campos": {
+    "email": "E-mail já está em uso"
+  }
+}
+```
+
+Cadastro usa HTTP 400 para dados inválidos (EX001, EX002, EX004, EX006, EX007, EX008 e EX009), HTTP 409 para e-mail duplicado (EX003) e HTTP 500 para falha de persistência (EX005). Login usa HTTP 404 para e-mail não cadastrado (EX010) e HTTP 401 para senha incorreta (EX011). Erros de perfil mantêm seus códigos existentes e identificam os campos quando aplicável. Falhas inesperadas retornam mensagem genérica sem detalhes internos.
 
 2. Front-end
 

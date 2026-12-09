@@ -2,11 +2,13 @@ package com.example.granalab.service;
 
 import com.example.granalab.dto.UsuarioResponse;
 import com.example.granalab.model.Usuario;
+import com.example.granalab.exception.ErroApiException;
 import com.example.granalab.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
 
 /**
  * Serviço de autenticação de usuários.
@@ -35,13 +37,13 @@ public class AutenticacaoService {
         Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(email);
 
         if (usuarioOpt.isEmpty()) {
-            throw new IllegalArgumentException("E-mail não cadastrado (EX010)");
+            throw new ErroApiException("EX010", "E-mail não cadastrado", HttpStatus.NOT_FOUND, "email");
         }
 
         Usuario usuario = usuarioOpt.get();
 
         if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
-            throw new IllegalArgumentException("Senha incorreta (EX011)");
+            throw new ErroApiException("EX011", "Senha incorreta", HttpStatus.UNAUTHORIZED, "senha");
         }
 
         return UsuarioResponse.from(usuario);

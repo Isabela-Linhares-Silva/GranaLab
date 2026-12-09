@@ -2,6 +2,8 @@ package com.example.granalab.service;
 
 import com.example.granalab.dto.CadastroAlunoRequest;
 import com.example.granalab.dto.CadastroMentorRequest;
+import com.example.granalab.exception.ErroApiException;
+import org.springframework.http.HttpStatus;
 import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 
@@ -42,7 +44,7 @@ public class CadastroValidationService {
         // Validação de domínio de e-mail (RN02 parte 2)
         String email = extrairEmail(request);
         if (email != null && !dominioEmailValido(email)) {
-            throw new IllegalArgumentException("Domínio de e-mail inválido (EX006)");
+            throw erro("EX006", "Domínio de e-mail inválido", "email");
         }
     }
 
@@ -62,19 +64,23 @@ public class CadastroValidationService {
 
     private void validarDataNascimento(LocalDate dataNascimento) {
         if (dataNascimento != null && !dataNascimento.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Data de nascimento não pode ser futura ou igual à data atual (EX007)");
+            throw erro("EX007", "Data de nascimento inválida", "dataNascimento");
         }
     }
 
     private void validarSenha(String senha) {
         if (senha != null && senha.contains(" ")) {
-            throw new IllegalArgumentException("Senha não deve conter espaço em branco (EX009)");
+            throw erro("EX009", "Senha não deve conter espaço em branco", "senha");
         }
     }
 
     private void validarConfirmacaoSenha(String senha, String confirmaSenha) {
         if (senha == null || !senha.equals(confirmaSenha)) {
-            throw new IllegalArgumentException("Senha e confirmação não correspondem (EX004)");
+            throw erro("EX004", "Senha e confirmação não correspondem", "confirmaSenha");
         }
+
+    private ErroApiException erro(String codigo, String mensagem, String campo) {
+        return new ErroApiException(codigo, mensagem, HttpStatus.BAD_REQUEST, campo);
+    }
     }
 }

@@ -10,6 +10,7 @@ import com.example.granalab.service.CadastroMentorService;
 import com.example.granalab.security.TokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,7 +50,7 @@ public class AuthController {
      * @return resposta de sucesso com dados do usuário cadastrado
      */
     @PostMapping("/cadastro/aluno")
-    public ResponseEntity<UsuarioResponse> cadastrarAluno(@RequestBody CadastroAlunoRequest request) {
+    public ResponseEntity<UsuarioResponse> cadastrarAluno(@Valid @RequestBody CadastroAlunoRequest request) {
         UsuarioResponse response = cadastroAlunoService.cadastrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -61,7 +62,7 @@ public class AuthController {
      * @return resposta de sucesso com dados do usuário cadastrado
      */
     @PostMapping("/cadastro/mentor")
-    public ResponseEntity<UsuarioResponse> cadastrarMentor(@RequestBody CadastroMentorRequest request) {
+    public ResponseEntity<UsuarioResponse> cadastrarMentor(@Valid @RequestBody CadastroMentorRequest request) {
         UsuarioResponse response = cadastroMentorService.cadastrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -73,7 +74,7 @@ public class AuthController {
      * @return token de autenticação e dados do usuário
      */
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody LoginRequest request) {
         UsuarioResponse usuario = autenticacaoService.autenticar(request.email(), request.senha());
         String token = tokenService.gerarToken(usuario.idUser());
 

@@ -1,10 +1,12 @@
 package com.example.granalab.service;
 
 import com.example.granalab.model.Usuario;
+import com.example.granalab.exception.ErroApiException;
 import com.example.granalab.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
 
 /**
  * Serviço de verificação de unicidade de e-mail (RN04).
@@ -28,7 +30,7 @@ public class CadastroUnicidadeService {
     public void verificarEmailNaoCadastrado(String email) {
         Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(email);
         if (usuarioExistente.isPresent()) {
-            throw new IllegalArgumentException("E-mail já cadastrado (EX003)");
+            throw new ErroApiException("EX003", "E-mail já está em uso", HttpStatus.CONFLICT, "email");
         }
     }
 }

@@ -16,7 +16,7 @@ public record LoginRequest(
     String email,
 
     @NotBlank(message = "Senha é obrigatória")
-    @Size(min = 8, max = 255, message = "Senha deve ter entre 8 e 255 caracteres")
+    @Size(max = 255, message = "Senha deve ter no máximo 255 caracteres")
     String senha
 ) {
 }

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -46,14 +47,14 @@ public class UsuarioController {
     @PatchMapping("/me")
     public ResponseEntity<PerfilResponse> atualizarMeuPerfil(
             @AuthenticationPrincipal UsuarioAutenticado autenticado,
-            @RequestBody AtualizacaoPerfilRequest request) {
+            @Valid @RequestBody AtualizacaoPerfilRequest request) {
         return ResponseEntity.ok(perfilService.atualizar(autenticado.idUser(), request));
     }
 
     @PostMapping("/me/senha")
     public ResponseEntity<Void> alterarMinhaSenha(
             @AuthenticationPrincipal UsuarioAutenticado autenticado,
-            @RequestBody AlteracaoSenhaRequest request) {
+            @Valid @RequestBody AlteracaoSenhaRequest request) {
         alteracaoSenhaService.alterar(autenticado.idUser(), request);
         return ResponseEntity.noContent().build();
     }
