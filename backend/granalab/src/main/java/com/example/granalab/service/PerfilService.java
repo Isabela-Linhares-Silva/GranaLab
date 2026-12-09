@@ -155,10 +155,6 @@ public class PerfilService {
         }
     }
 
-    private ErroPerfilException erro(String codigo, String mensagem) {
-        return new ErroPerfilException(codigo, mensagem, HttpStatus.BAD_REQUEST);
-    }
-
     private ErroPerfilException erro(String codigo, String mensagem, String campo) {
         return new ErroPerfilException(codigo, mensagem, HttpStatus.BAD_REQUEST, campo);
     }

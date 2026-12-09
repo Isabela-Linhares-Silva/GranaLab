@@ -78,9 +78,9 @@ public class CadastroValidationService {
         if (senha == null || !senha.equals(confirmaSenha)) {
             throw erro("EX004", "Senha e confirmação não correspondem", "confirmaSenha");
         }
+    }
 
     private ErroApiException erro(String codigo, String mensagem, String campo) {
         return new ErroApiException(codigo, mensagem, HttpStatus.BAD_REQUEST, campo);
-    }
     }
 }

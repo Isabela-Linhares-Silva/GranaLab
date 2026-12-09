@@ -1,7 +1,7 @@
 package com.example.granalab.exception;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.dao.DataAccessException;
@@ -46,15 +46,15 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleBodyInvalido(HttpMessageNotReadableException ex) {
-        InvalidFormatException formato = causa(ex, InvalidFormatException.class);
-        if (formato != null && LocalDate.class.equals(formato.getTargetType())) {
+        String detalheInterno = cadeiaMensagens(ex).toLowerCase();
+        if (detalheInterno.contains(LocalDate.class.getName().toLowerCase())
+                && detalheInterno.contains("datanascimento")) {
             return respostaErro(HttpStatus.BAD_REQUEST, "EX007", "Data de nascimento inválida",
                     Map.of("dataNascimento", "Informe uma data válida"));
         }
-        if (formato != null) {
-            String campo = formato.getPath().isEmpty()
-                    ? null : formato.getPath().get(formato.getPath().size() - 1).getFieldName();
-            if (campo != null) {
+        for (String campo : List.of("nome", "email", "senha", "confirmaSenha", "dataNascimento",
+                "genero", "escolaAtua", "urlAvatar", "senhaAtual", "novaSenha", "confirmacaoNovaSenha")) {
+            if (detalheInterno.contains(campo.toLowerCase())) {
                 return respostaErro(HttpStatus.BAD_REQUEST, "DADOS_INVALIDOS", "Revise o campo informado",
                         Map.of(campo, "Valor inválido"));
             }
@@ -125,13 +125,6 @@ public class GlobalExceptionHandler {
         return detalheInterno.contains(constraint)
                 || detalheInterno.matches("(?s).*for key ['`\"]([^'`\"]*" + coluna + "[^'`\"]*)['`\"].*")
                 || detalheInterno.matches("(?s).*unique constraint ['`\"]([^'`\"]*" + constraint + "[^'`\"]*)['`\"].*");
-    }
-
-    private <T extends Throwable> T causa(Throwable erro, Class<T> tipo) {
-        for (Throwable atual = erro; atual != null; atual = atual.getCause()) {
-            if (tipo.isInstance(atual)) return tipo.cast(atual);
-        }
-        return null;
     }
 
     private ResponseEntity<Map<String, Object>> respostaErro(HttpStatus status, String codigo, String mensagem) {
