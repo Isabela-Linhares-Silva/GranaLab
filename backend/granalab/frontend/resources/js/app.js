@@ -226,6 +226,22 @@ function configurarMenuPrincipal() {
         if (avatarMenu) avatarMenu.src = avatar;
         if (avatarDropdown) avatarDropdown.src = avatar;
     }
+    const dropdownToggle = document.getElementById('dropdown-toggle');
+    const userMenu = document.getElementById('user-menu');
+
+    if (dropdownToggle && userMenu) {
+        dropdownToggle.addEventListener('click', () => {
+            userMenu.style.display =
+                userMenu.style.display === 'none' ? 'block' : 'none';
+        });
+
+        document.addEventListener('click', (evento) => {
+            if (!dropdownToggle.contains(evento.target) &&
+                !userMenu.contains(evento.target)) {
+                userMenu.style.display = 'none';
+            }
+        });
+    }
 }
 
 async function enviarFormulario({ form, button, message, url, payload, successMessage, onSuccess }) {
