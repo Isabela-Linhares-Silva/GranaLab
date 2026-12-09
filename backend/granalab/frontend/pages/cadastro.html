@@ -72,7 +72,12 @@
                     <label for="confirma-senha">Confirmação de senha</label>
                     <input type="password" id="confirma-senha" placeholder="Repita sua senha" required>
                 </div>
-                <div id="mensagem-erro" style="color: #d32f2f; font-size: 13px; margin-bottom: 12px; display: none;"></div>
+                <div id="mensagem-erro"
+                    class="form-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
+                </div>
                 <button type="submit" class="btn-entrar" id="btn-cadastrar">Criar conta</button>
                 <a href="../index.html" class="btn-criar-conta">Já tenho conta</a>
             </form>
