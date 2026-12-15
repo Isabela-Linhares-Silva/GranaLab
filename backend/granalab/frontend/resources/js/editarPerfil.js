@@ -53,6 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function mostrarMensagem(texto, tipo = 'erro') {
         elementos.mensagem.textContent = texto;
         elementos.mensagem.dataset.kind = tipo;
+        elementos.mensagem.setAttribute('role', tipo === 'sucesso' ? 'status' : 'alert');
+        elementos.mensagem.setAttribute('aria-live', tipo === 'sucesso' ? 'polite' : 'assertive');
         elementos.mensagem.hidden = false;
     }
 
@@ -60,6 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
         elementos.mensagem.hidden = true;
         elementos.mensagem.textContent = '';
         delete elementos.mensagem.dataset.kind;
+        elementos.mensagem.setAttribute('role', 'status');
+        elementos.mensagem.setAttribute('aria-live', 'polite');
     }
 
     async function lerResposta(response) {
@@ -75,12 +79,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function mensagemErro(data, status) {
         if (data && typeof data === 'object') {
+            const mensagensPorCodigo = {
+                NOME_DUPLICADO: 'Este nome já está em uso.',
+                AVATAR_INVALIDO: 'Selecione um avatar válido do catálogo.',
+                SENHA_ATUAL_INCORRETA: 'A senha atual está incorreta.',
+                SENHA_INVALIDA: 'A nova senha não atende às regras informadas.',
+                DADOS_INVALIDOS: 'Revise os dados informados.',
+                FALHA_PERSISTENCIA: 'Não foi possível salvar as alterações. Tente novamente.',
+                CONFLITO_PERSISTENCIA: 'Os dados enviados conflitam com dados já existentes.'
+            };
+            if (data.codigo && mensagensPorCodigo[data.codigo]) return mensagensPorCodigo[data.codigo];
+            if (status === 401 || status === 403) return 'Sua sessão não está autorizada. Entre novamente e tente de novo.';
+            if (status === 409) return 'Os dados enviados conflitam com informações existentes.';
+            if (status >= 500) return 'O servidor não conseguiu concluir a operação. Tente novamente.';
             return data.mensagem || data.message || data.erro || data.detail ||
-                (data.errors ? Object.values(data.errors).join(' ') : null) ||
+                (Object.values(data.campos || data.errors || data.fieldErrors || {}).join(' ') || null) ||
                 `Não foi possível concluir a operação (HTTP ${status}).`;
         }
 
-        return data || `Não foi possível concluir a operação (HTTP ${status}).`;
+        return data || 'Não foi possível concluir a operação. Confira os dados e tente novamente.';
     }
 
     async function requisicao(url, metodo = 'GET', corpo = undefined) {
@@ -100,12 +117,111 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await fetch(`${API_BASE_URL}${url}`, opcoes);
         const data = await lerResposta(response);
 
-        if (!response.ok) {
-            throw new Error(mensagemErro(data, response.status));
+        if (!response.ok || data?.sucesso === false) {
+            const erro = new Error(mensagemErro(data, response.status));
+            erro.status = response.status;
+            erro.codigo = data && data.codigo;
+            erro.campos = data && (data.campos || data.errors || data.fieldErrors) || {};
+            throw erro;
         }
 
         return data;
     }
+
+    function controlePorCampo(nome) {
+        if (nome === 'urlAvatar') return document.getElementById('lista-avatares');
+        if (nome === 'nome') return tipoPerfil === 'mentor' ? elementos.nomeMentor : elementos.nomeAluno;
+        if (nome === 'confirmarSenha' || nome === 'confirmacaoNovaSenha') return elementos.confirmarSenha;
+        const controle = form.elements.namedItem(nome);
+        if (controle instanceof RadioNodeList) {
+            return Array.from(controle).find((item) => !item.closest('[hidden]')) || controle[0];
+        }
+        return controle;
+    }
+
+    function erroInlineDoControle(controle, nome) {
+        if (nome === 'urlAvatar') return document.getElementById('erro-avatar');
+        return controle?.closest('.campo-perfil')?.querySelector('.field-error') || null;
+    }
+
+    function mostrarErroCampo(nome, texto) {
+        const controle = controlePorCampo(nome);
+        if (!controle) return null;
+        controle.setAttribute('aria-invalid', 'true');
+        const mensagem = erroInlineDoControle(controle, nome);
+        if (mensagem) {
+            mensagem.textContent = texto;
+            mensagem.hidden = false;
+            if (mensagem.id) {
+                const ids = new Set((controle.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+                ids.add(mensagem.id);
+                controle.setAttribute('aria-describedby', [...ids].join(' '));
+            }
+        }
+        return controle;
+    }
+
+    function campoDoCodigo(codigo) {
+        return ({
+            NOME_DUPLICADO: 'nome', AVATAR_INVALIDO: 'urlAvatar',
+            SENHA_ATUAL_INCORRETA: 'senhaAtual', SENHA_INVALIDA: null
+        })[codigo] || null;
+    }
+
+    function apresentarErrosApi(erro) {
+        const entradas = Object.entries(erro.campos || {});
+        if (entradas.length === 0) {
+            const nome = campoDoCodigo(erro.codigo);
+            if (nome) entradas.push([nome, erro.message]);
+        }
+
+        const invalidos = entradas.map(([nome, texto]) => mostrarErroCampo(nome, String(texto))).filter(Boolean);
+        if (invalidos.length > 0) invalidos[0].focus();
+        return invalidos.length > 0;
+    }
+
+    function limparErroCampo(controle) {
+        controle.removeAttribute('aria-invalid');
+        const mensagem = controle.closest('.campo-perfil')?.querySelector('.field-error')
+            || (controle.id === 'lista-avatares' ? document.getElementById('erro-avatar') : null);
+        if (!mensagem) return;
+        mensagem.textContent = '';
+        mensagem.hidden = true;
+        if (mensagem.id) {
+            const ids = (controle.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== mensagem.id);
+            if (ids.length) controle.setAttribute('aria-describedby', ids.join(' '));
+            else controle.removeAttribute('aria-describedby');
+        }
+    }
+
+    function limparErrosCampos() {
+        form.querySelectorAll('[aria-invalid="true"]').forEach(limparErroCampo);
+        form.querySelectorAll('.field-error').forEach((mensagem) => {
+            mensagem.textContent = '';
+            mensagem.hidden = true;
+        });
+    }
+
+    function invalidarCampo(nome, texto) {
+        const controle = mostrarErroCampo(nome, texto);
+        if (controle) controle.focus();
+        mostrarMensagem(controle ? 'Revise o campo indicado.' : texto);
+        return false;
+    }
+
+    form.addEventListener('input', (evento) => {
+        if (evento.target.matches('[aria-invalid="true"]')) limparErroCampo(evento.target);
+    });
+    form.addEventListener('change', (evento) => {
+        if (evento.target.matches('[aria-invalid="true"]')) limparErroCampo(evento.target);
+    });
+    document.querySelectorAll('.opcao-avatar').forEach((botao) => {
+        botao.addEventListener('click', () => {
+            if (document.getElementById('lista-avatares')?.getAttribute('aria-invalid') === 'true') {
+                limparErroCampo(document.getElementById('lista-avatares'));
+            }
+        });
+    });
 
     function caminhoImagem(caminho) {
         if (!caminho) return '../resources/img/Tartaruga.jpeg';
@@ -137,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function preencherTela(perfil) {
+    function preencherTela(perfil, limparSenhas = true) {
         tipoPerfil = String(perfil.tipoPerfil || '').toLowerCase();
 
         const ehAluno = tipoPerfil === 'aluno';
@@ -166,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         perfilOriginal = { ...perfil };
 
-        limparCamposSenha();
+        if (limparSenhas) limparCamposSenha();
     }
 
     function limparCamposSenha() {
@@ -204,29 +320,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function validarFormulario() {
+        limparErrosCampos();
         const nome = tipoPerfil === 'aluno'
             ? elementos.nomeAluno.value.trim()
             : elementos.nomeMentor.value.trim();
 
         if (nome.length < 5 || nome.length > 100) {
-            mostrarMensagem('O nome deve possuir entre 5 e 100 caracteres.');
-            return false;
+            return invalidarCampo('nome', 'O nome deve possuir entre 5 e 100 caracteres.');
         }
 
         if (tipoPerfil === 'aluno') {
             if (!elementos.dataNascimento.value) {
-                mostrarMensagem('Informe sua data de nascimento.');
-                return false;
+                return invalidarCampo('dataNascimento', 'Informe sua data de nascimento.');
             }
 
             if (elementos.dataNascimento.value >= new Date().toISOString().slice(0, 10)) {
-                mostrarMensagem('A data de nascimento deve ser anterior à data atual.');
-                return false;
+                return invalidarCampo('dataNascimento', 'A data de nascimento deve ser anterior à data atual.');
             }
 
             if (!elementos.genero.value) {
-                mostrarMensagem('Selecione uma opção de gênero.');
-                return false;
+                return invalidarCampo('genero', 'Selecione uma opção de gênero.');
             }
         }
 
@@ -234,8 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tipoPerfil === 'mentor' &&
             elementos.instituicao.value.trim().length > 100
         ) {
-            mostrarMensagem('A instituição deve ter no máximo 100 caracteres.');
-            return false;
+            return invalidarCampo('escolaAtua', 'A instituição deve ter no máximo 100 caracteres.');
         }
 
         const senhaAtual = elementos.senhaAtual.value;
@@ -246,8 +358,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (iniciouAlteracaoSenha) {
             if (!senhaAtual || !novaSenha || !confirmarSenha) {
-                mostrarMensagem('Para alterar a senha, preencha os três campos.');
-                return false;
+                const campo = !senhaAtual ? 'senhaAtual' : !novaSenha ? 'novaSenha' : 'confirmacaoNovaSenha';
+                return invalidarCampo(campo, 'Para alterar a senha, preencha os três campos.');
             }
 
             if (
@@ -255,13 +367,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 novaSenha.length > 255 ||
                 /\s/.test(novaSenha)
             ) {
-                mostrarMensagem('A nova senha deve ter entre 8 e 255 caracteres e não pode conter espaços.');
-                return false;
+                return invalidarCampo('novaSenha', 'A nova senha deve ter entre 8 e 255 caracteres e não pode conter espaços.');
             }
 
             if (novaSenha !== confirmarSenha) {
-                mostrarMensagem('A nova senha e a confirmação não correspondem.');
-                return false;
+                return invalidarCampo('confirmacaoNovaSenha', 'A nova senha e a confirmação não correspondem.');
             }
         }
 
@@ -300,16 +410,19 @@ document.addEventListener('DOMContentLoaded', () => {
             dadosSenha.confirmacaoNovaSenha
         );
 
+        let perfilAtualizado = null;
+        let etapa = 'perfil';
         try {
-            const perfilAtualizado = await requisicao(
+            perfilAtualizado = await requisicao(
                 '/usuarios/me',
                 'PATCH',
                 payload
             );
 
-            preencherTela(perfilAtualizado);
+            preencherTela(perfilAtualizado, !temAlteracaoSenha);
 
             if (temAlteracaoSenha) {
+                etapa = 'senha';
                 await requisicao(
                     '/usuarios/me/senha',
                     'POST',
@@ -345,9 +458,19 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
         } catch (erro) {
-            mostrarMensagem(
-                erro.message || 'Não foi possível salvar as alterações.'
-            );
+            const possuiErrosDeCampo = apresentarErrosApi(erro);
+            const mensagemFalha = erro.status
+                ? erro.message
+                : 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.';
+            if (etapa === 'senha' && perfilAtualizado) {
+                mostrarMensagem(possuiErrosDeCampo
+                    ? 'O perfil foi atualizado, mas a senha não. Revise os campos de senha indicados.'
+                    : `O perfil foi atualizado, mas a senha não: ${mensagemFalha}`);
+            } else {
+                mostrarMensagem(possuiErrosDeCampo
+                    ? 'Revise os campos indicados.'
+                    : mensagemFalha);
+            }
 
         } finally {
             elementos.salvar.disabled = !modoEdicao;
@@ -369,7 +492,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (erro) {
             mostrarMensagem(
-                erro.message || 'Não foi possível carregar seu perfil.'
+                erro.status
+                    ? erro.message
+                    : 'Não foi possível conectar ao servidor para carregar seu perfil.'
             );
 
             elementos.editar.disabled = true;

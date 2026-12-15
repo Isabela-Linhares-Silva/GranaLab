@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (login) configurarLogin(login);
     if (recuperar) configurarRecuperacao(recuperar);
     if (redefinir) configurarRedefinicao(redefinir);
+    document.querySelectorAll('form').forEach(configurarLimpezaDeErroDeCampo);
     configurarPaginaDePerfil();
     configurarMenuPrincipal();
 });
@@ -120,14 +121,13 @@ function configurarRecuperacao(form) {
 
         await enviarFormulario({
             form, button: botao, message: mensagem, url: '/auth/redefinir-senha', payload: { email },
-            successMessage: 'Solicitação processada. Se você não receber o token, o envio por e-mail ainda não está disponível no backend.'
+            successMessage: 'Solicitação recebida. O envio automático do token por e-mail ainda não está habilitado no servidor.'
         });
     });
 }
 
 function configurarRedefinicao(form) {
     const mensagem = document.getElementById('mensagem-redefinicao');
-    const botao = document.getElementById('btn-redefinir');
     const emailInput = document.getElementById('email');
     const emailSalvo = sessionStorage.getItem('granalab.email-recuperacao');
     const parametros = new URLSearchParams(window.location.search);
@@ -151,27 +151,10 @@ function configurarRedefinicao(form) {
         if (senha.length < 8) return invalidar(senhaInput, mensagem, 'A nova senha deve possuir no mínimo 8 caracteres.');
         if (/\s/.test(senha)) return invalidar(senhaInput, mensagem, 'A nova senha não deve conter espaços em branco.');
         if (senha !== confirmaSenha) return invalidar(confirmaInput, mensagem, 'As senhas não correspondem.');
-
-        await enviarFormulario({
-            form, button: botao, message: mensagem, url: '/auth/redefinir-senha',
-            payload: { email, novaSenha: senha, confirmaSenha, token: tokenInput.value.trim() },
-            onSuccess: (data) => {
-                // O endpoint atual responde confirmando geração de token, não a troca da senha.
-                const retorno = String(data.mensagem || data.message || '').toLowerCase();
-                if (retorno.includes('token') && retorno.includes('enviado')) {
-                    mostrarMensagem(mensagem, 'O backend ainda não confirma a redefinição da senha. A operação de atualização precisa ser disponibilizada pela API.');
-                    return;
-                }
-                const senhaConfirmada = data.sucesso === true || (retorno.includes('senha') && retorno.includes('redefinida'));
-                if (!senhaConfirmada) {
-                    mostrarMensagem(mensagem, 'A resposta do servidor não confirmou a redefinição da senha.');
-                    return;
-                }
-                mostrarMensagem(mensagem, 'Senha redefinida com sucesso. Você será direcionado para o login.', 'success');
-                sessionStorage.removeItem('granalab.email-recuperacao');
-                window.setTimeout(() => { window.location.href = '../index.html'; }, 1400);
-            }
-        });
+        // A API atual só solicita a emissão do token e não valida token nem altera senha.
+        senhaInput.value = '';
+        confirmaInput.value = '';
+        mostrarMensagem(mensagem, 'A redefinição não foi concluída: o servidor ainda não disponibiliza a validação do token e a atualização da senha. Sua senha permanece inalterada.');
     });
 }
 
@@ -254,9 +237,11 @@ async function enviarFormulario({ form, button, message, url, payload, successMe
             body: JSON.stringify(payload)
         });
         const data = await lerResposta(response);
-        if (!response.ok) {
-            mostrarMensagem(message, mensagemDaApi(data, response.status));
-            marcarCamposDaApi(form, data);
+        if (!response.ok || data?.sucesso === false) {
+            const camposInvalidos = marcarCamposDaApi(form, data);
+            mostrarMensagem(message, camposInvalidos
+                ? 'Revise os campos destacados.'
+                : mensagemDaApi(data, response.status));
             return;
         }
         if (successMessage) mostrarMensagem(message, successMessage, 'success');
@@ -277,6 +262,27 @@ async function lerResposta(response) {
 
 function mensagemDaApi(data, status) {
     if (typeof data === 'string') return data;
+    if (!data || typeof data !== 'object') {
+        return 'Não foi possível concluir a solicitação. Confira os dados e tente novamente.';
+    }
+    const mensagensPorCodigo = {
+        EX001: 'Preencha os campos obrigatórios.',
+        EX002: 'Informe um e-mail válido.',
+        EX003: 'Este e-mail já está cadastrado.',
+        EX004: 'As senhas não correspondem.',
+        EX005: 'Não foi possível concluir o cadastro. Tente novamente.',
+        EX006: 'O domínio do e-mail informado é inválido.',
+        EX007: 'A data de nascimento informada é inválida.',
+        EX008: 'A senha deve possuir no mínimo 8 caracteres.',
+        EX009: 'A senha não deve conter espaços em branco.',
+        EX010: 'E-mail não cadastrado.',
+        EX011: 'Senha incorreta.',
+        NOME_DUPLICADO: 'Este nome já está em uso.',
+        AVATAR_INVALIDO: 'Selecione um avatar válido do catálogo.',
+        SENHA_ATUAL_INCORRETA: 'A senha atual está incorreta.',
+        SENHA_INVALIDA: 'A nova senha não atende às regras informadas.'
+    };
+    if (data.codigo && mensagensPorCodigo[data.codigo]) return mensagensPorCodigo[data.codigo];
     const mensagem = data.erro || data.message || data.mensagem || data.detail;
     if (mensagem) return mensagem;
     if (data.errors && typeof data.errors === 'object') return Object.values(data.errors).join(' ');
@@ -301,22 +307,104 @@ function validarEmail(email, input, mensagem) {
 
 function invalidar(campo, mensagem, texto) {
     campo.setAttribute('aria-invalid', 'true');
+    const temMensagemInline = mostrarErroDoCampo(campo, texto);
     campo.focus();
-    mostrarMensagem(mensagem, texto);
+    mostrarMensagem(mensagem, temMensagemInline ? 'Revise o campo indicado.' : texto);
     return false;
 }
 
 function marcarCamposDaApi(form, data) {
-    const erros = data.errors || data.fieldErrors;
-    if (!erros || typeof erros !== 'object') return;
-    Object.keys(erros).forEach((nome) => {
-        const campo = form.elements.namedItem(nome);
-        if (campo && typeof campo.setAttribute === 'function') campo.setAttribute('aria-invalid', 'true');
-    });
+    const erros = errosDeCampo(data);
+    const entradas = Object.entries(erros);
+    if (entradas.length === 0) {
+        const nomeCampo = campoDoCodigo(data && data.codigo);
+        if (nomeCampo) entradas.push([nomeCampo, mensagemDaApi(data)]);
+    }
+
+    const camposComErro = entradas.map(([nome, texto]) => {
+        const campo = campoDoFormulario(form, nome);
+        if (!campo || typeof campo.setAttribute !== 'function') return null;
+        campo.setAttribute('aria-invalid', 'true');
+        mostrarErroDoCampo(campo, String(texto));
+        return campo;
+    }).filter(Boolean);
+
+    if (camposComErro.length > 0) camposComErro[0].focus();
+    return camposComErro.length > 0;
 }
 
 function limparInvalidos(form) {
-    form.querySelectorAll('[aria-invalid="true"]').forEach((campo) => campo.removeAttribute('aria-invalid'));
+    form.querySelectorAll('[aria-invalid="true"]').forEach((campo) => limparErroDoCampo(campo));
+    form.querySelectorAll('[data-field-error-for]').forEach((mensagem) => {
+        mensagem.textContent = '';
+        mensagem.hidden = true;
+    });
+}
+
+function configurarLimpezaDeErroDeCampo(form) {
+    ['input', 'change'].forEach((evento) => form.addEventListener(evento, (event) => {
+        if (event.target.matches('[aria-invalid="true"]')) limparErroDoCampo(event.target);
+    }));
+}
+
+function errosDeCampo(data) {
+    if (!data || typeof data !== 'object') return {};
+    const erros = data.campos || data.errors || data.fieldErrors;
+    return erros && typeof erros === 'object' && !Array.isArray(erros) ? erros : {};
+}
+
+function campoDoCodigo(codigo) {
+    return ({
+        EX001: null,
+        EX002: 'email', EX003: 'email', EX004: 'confirmaSenha', EX006: 'email',
+        EX007: 'dataNascimento', EX008: 'senha', EX009: 'senha',
+        EX010: 'email', EX011: 'senha', NOME_DUPLICADO: 'nome',
+        AVATAR_INVALIDO: 'urlAvatar', SENHA_ATUAL_INCORRETA: 'senhaAtual',
+        SENHA_INVALIDA: 'novaSenha'
+    })[codigo] || null;
+}
+
+function campoDoFormulario(form, nome) {
+    const aliases = {
+        confirmarSenha: 'confirmaSenha', confirmacaoNovaSenha: 'confirmarSenha',
+        urlAvatar: 'urlAvatar'
+    };
+    const chave = aliases[nome] || nome;
+    const controle = form.elements.namedItem(chave);
+    if (controle instanceof RadioNodeList) {
+        return Array.from(controle).find((item) => !item.closest('[hidden]')) || controle[0];
+    }
+    if (controle && !controle.closest('[hidden]')) return controle;
+    const porId = form.querySelector(`#${CSS.escape(chave)}`);
+    return porId && !porId.closest('[hidden]') ? porId : null;
+}
+
+function mostrarErroDoCampo(campo, texto) {
+    const mensagem = campo.closest('.field, .campo, .campo-perfil')
+        ?.querySelector('[data-field-error-for]');
+    if (!mensagem) return false;
+    mensagem.textContent = texto;
+    mensagem.hidden = false;
+    if (mensagem.id) {
+        const ids = new Set((campo.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+        ids.add(mensagem.id);
+        campo.setAttribute('aria-describedby', [...ids].join(' '));
+    }
+    return true;
+}
+
+function limparErroDoCampo(campo) {
+    campo.removeAttribute('aria-invalid');
+    const mensagem = campo.closest('.field, .campo, .campo-perfil')
+        ?.querySelector('[data-field-error-for]');
+    if (!mensagem) return;
+    mensagem.textContent = '';
+    mensagem.hidden = true;
+    if (mensagem.id) {
+        const ids = (campo.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== mensagem.id);
+        if (ids.length) campo.setAttribute('aria-describedby', ids.join(' '));
+        else campo.removeAttribute('aria-describedby');
+    }
 }
 
 function limparMensagem(elemento) {

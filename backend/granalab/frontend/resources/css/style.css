@@ -179,9 +179,28 @@ a { color: var(--teal-dark); }
 .field input[aria-invalid="true"],
 .field select[aria-invalid="true"],
 .campo input[aria-invalid="true"],
-.campo select[aria-invalid="true"] {
+.campo select[aria-invalid="true"],
+.campo-perfil input[aria-invalid="true"],
+.campo-perfil select[aria-invalid="true"],
+.lista-avatares[aria-invalid="true"] {
     border-color: #c62828;
 }
+
+.lista-avatares[aria-invalid="true"] {
+    outline: 2px solid #9e2020;
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.field-error {
+    display: block;
+    margin-top: 5px;
+    color: #9e2020;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.field-error[hidden] { display: none; }
 
 /* Seleção de Aluno e Mentor */
 
@@ -293,6 +312,26 @@ a { color: var(--teal-dark); }
     border-color: #3DC48D;
     background: #E1F7EA;
     color: #237A50;
+}
+
+.mensagem-perfil[data-kind="erro"] {
+    margin: 14px 0;
+    padding: 11px 13px;
+    border: 1px solid #efb9b9;
+    border-radius: 9px;
+    background: #fff2f2;
+    color: #7d1919;
+    font-size: 13px;
+}
+
+.mensagem-perfil[data-kind="sucesso"] {
+    margin: 14px 0;
+    padding: 11px 13px;
+    border: 1px solid #3b8d62;
+    border-radius: 9px;
+    background: #e6f5eb;
+    color: #175d37;
+    font-size: 13px;
 }
 
 /* Menu */
@@ -708,6 +747,11 @@ body.pagina-perfil {
 .campo-perfil input:focus {
     border-color: #58c9c7;
     box-shadow: 0 0 0 2px rgb(88 201 199 / 15%);
+}
+
+.campo-perfil input[aria-invalid="true"],
+.campo-perfil select[aria-invalid="true"] {
+    border-color: #c62828;
 }
 
 /* SENHAS */

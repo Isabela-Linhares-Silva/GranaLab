@@ -55,7 +55,7 @@ Cadastro
 
 ### T002 - Apresentar validações de cadastro junto aos campos
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T001, T025 (TASKS-001) e T026 (TASKS-001).
 - Critérios de conclusão:
   - Associar cada erro recebido da API ao campo correspondente do formulário de Aluno ou Mentor.
@@ -64,22 +64,24 @@ Cadastro
   - Marcar visualmente os campos inválidos e direcionar o foco ao primeiro campo com erro.
   - Manter os valores preenchidos após erro do backend para que o usuário possa corrigir apenas o necessário.
   - Remover ou atualizar a mensagem de erro quando o usuário corrigir e reenviar o formulário.
+- Arquivos alterados: `backend/granalab/frontend/resources/js/app.js`, `backend/granalab/frontend/pages/cadastro.html`, `backend/granalab/frontend/resources/css/style.css`.
 
 ### T003 - Informar claramente o resultado do envio de cadastro
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T001 e T026 (TASKS-001).
 - Critérios de conclusão:
   - Apresentar confirmação e redirecionar ao login somente quando a API confirmar o cadastro com sucesso.
   - Em conflito de unicidade, indicar se a causa corresponde ao e-mail ou ao nome/nickname, usando o código retornado pela API.
   - Em falha de persistência ou erro inesperado, informar que o cadastro não foi concluído e manter os dados do formulário.
   - Em falha de conexão, apresentar uma mensagem compreensível e permitir nova tentativa sem mostrar detalhes técnicos internos.
+- Arquivos alterados: `backend/granalab/frontend/resources/js/app.js`, `backend/granalab/frontend/pages/cadastro.html`.
 
 Login
 
 ### T004 - Apresentar erros de login de forma identificável
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T001 e T028 (TASKS-001).
 - Critérios de conclusão:
   - Apresentar mensagem específica para e-mail não cadastrado (EX010) e senha incorreta (EX011), conforme o código da API.
@@ -87,6 +89,7 @@ Login
   - Manter o e-mail informado após falha e limpar a senha somente conforme o comportamento de interação definido para o formulário.
   - Não armazenar token nem redirecionar o usuário quando a autenticação falhar.
   - Apresentar uma mensagem compreensível para falhas de conexão ou erros inesperados, sem exibir detalhes internos da API.
+- Arquivos alterados: `backend/granalab/frontend/resources/js/app.js`, `backend/granalab/frontend/index.html`, `backend/granalab/frontend/resources/css/style.css`.
 
 Recuperação e redefinição de senha
 
@@ -100,12 +103,13 @@ Recuperação e redefinição de senha
   - Apresentar confirmação ou redirecionar somente após a API confirmar a operação correspondente.
   - Preservar os valores não sensíveis após falha e não reapresentar senhas após erro.
   - Tratar token inválido/expirado, campos inválidos, senha fora das regras, confirmação diferente, falha de conexão e falha do servidor com mensagens adequadas, quando esses resultados forem definidos pelo backend.
+- Arquivos alterados parcialmente: `backend/granalab/frontend/resources/js/app.js`, `backend/granalab/frontend/pages/recuperar-senha.html`, `backend/granalab/frontend/pages/redefinir-senha.html`, `backend/granalab/frontend/resources/css/style.css`; T005 permanece `A fazer` até existir endpoint no back-end que valide o token e atualize a senha.
 
 Gerenciamento de perfil
 
 ### T006 - Vincular erros de perfil aos campos e ações correspondentes
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T008 (TASKS-002-gerenciamento-de-perfil), T011 (TASKS-002-gerenciamento-de-perfil) e T013 (TASKS-002-gerenciamento-de-perfil).
 - Critérios de conclusão:
   - Apresentar erro de nome duplicado junto ao campo de nome/nickname.
@@ -114,12 +118,13 @@ Gerenciamento de perfil
   - Diferenciar erros de validação, conflito e falha de persistência usando o código e o status HTTP retornados pela API.
   - Manter os dados de perfil não salvos quando uma atualização falhar e não apresentar confirmação de sucesso.
   - Apresentar falhas de conexão ou erros inesperados sem apagar os dados digitados nem expor detalhes técnicos.
+- Arquivos alterados: `backend/granalab/frontend/resources/js/editarPerfil.js`, `backend/granalab/frontend/pages/editarPerfil.html`, `backend/granalab/frontend/resources/css/style.css`.
 
 Feedback e acessibilidade
 
 ### T007 - Tornar mensagens de erro perceptíveis e acessíveis
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T002, T004, T005 e T006.
 - Critérios de conclusão:
   - Associar mensagens de erro aos campos correspondentes com atributos acessíveis, como `aria-describedby` e `aria-invalid`.
@@ -127,4 +132,5 @@ Feedback e acessibilidade
   - Manter mensagens visíveis até que sejam corrigidas, substituídas por novo resultado ou dispensadas conforme a interação definida.
   - Diferenciar visualmente erro, aviso e sucesso sem depender somente da cor.
   - Não apresentar uma mesma falha em mensagens conflitantes ou duplicadas na tela.
+- Arquivos alterados: `backend/granalab/frontend/resources/js/app.js`, `backend/granalab/frontend/resources/js/editarPerfil.js`, `backend/granalab/frontend/index.html`, `backend/granalab/frontend/pages/cadastro.html`, `backend/granalab/frontend/pages/recuperar-senha.html`, `backend/granalab/frontend/pages/redefinir-senha.html`, `backend/granalab/frontend/pages/editarPerfil.html`, `backend/granalab/frontend/resources/css/style.css`.
 

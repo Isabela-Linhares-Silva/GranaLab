@@ -71,7 +71,7 @@
                              id="avatar-atual">
                     </div>
 
-                    <div class="lista-avatares">
+                    <div class="lista-avatares" id="lista-avatares" role="group" aria-label="Catálogo de avatares" aria-describedby="erro-avatar" tabindex="0">
 
                         <button type="button" class="opcao-avatar selecionado"
                                 data-avatar="Tartaruga.jpeg" aria-label="Tartaruga">
@@ -104,6 +104,7 @@
                         </button>
 
                     </div>
+                    <small class="field-error" id="erro-avatar" data-field-error-for="urlAvatar" hidden></small>
                 </section>
 
                 <!-- COLUNA ESQUERDA: MENTOR -->
@@ -114,13 +115,15 @@
                     <div class="campo-perfil">
                         <label for="nome-mentor">Nome</label>
                         <input type="text" id="nome-mentor" name="nome"
-                            placeholder="Digite seu nome" maxlength="100">
+                            placeholder="Digite seu nome" maxlength="100" aria-describedby="erro-nome-mentor">
+                        <small class="field-error" id="erro-nome-mentor" data-field-error-for="nome" hidden></small>
                     </div>
 
                     <div class="campo-perfil">
                         <label for="instituicao">Instituição de ensino / Escola</label>
                         <input type="text" id="instituicao" name="escolaAtua"
-                            placeholder="Digite sua instituição" maxlength="100">
+                            placeholder="Digite sua instituição" maxlength="100" aria-describedby="erro-escola-atua">
+                        <small class="field-error" id="erro-escola-atua" data-field-error-for="escolaAtua" hidden></small>
                     </div>
 
                     <div class="campo-perfil">
@@ -138,23 +141,26 @@
                         <div class="campo-perfil">
                             <label for="nome-aluno">Nome</label>
                             <input type="text" id="nome-aluno" name="nome"
-                                placeholder="Digite seu nome" maxlength="100">
+                                placeholder="Digite seu nome" maxlength="100" aria-describedby="erro-nome-aluno">
+                            <small class="field-error" id="erro-nome-aluno" data-field-error-for="nome" hidden></small>
                         </div>
 
                         <div class="campo-perfil">
                             <label for="data-nascimento">Data de nascimento</label>
-                            <input type="date" id="data-nascimento" name="dataNascimento">
+                            <input type="date" id="data-nascimento" name="dataNascimento" aria-describedby="erro-data-nascimento-perfil">
+                            <small class="field-error" id="erro-data-nascimento-perfil" data-field-error-for="dataNascimento" hidden></small>
                         </div>
 
                         <div class="campo-perfil">
                             <label for="genero">Gênero</label>
-                            <select id="genero" name="genero">
+                            <select id="genero" name="genero" aria-describedby="erro-genero-perfil">
                                 <option value="">Selecione</option>
                                 <option value="F">Feminino</option>
                                 <option value="M">Masculino</option>
                                 <option value="O">Outro</option>
                                 
                             </select>
+                            <small class="field-error" id="erro-genero-perfil" data-field-error-for="genero" hidden></small>
                         </div>
 
                         <div class="campo-perfil">
@@ -173,10 +179,11 @@
                             <div class="campo-senha">
                                 <input type="password" id="senha-atual"
                                        name="senhaAtual" placeholder="Digite sua senha atual"
-                                       disabled>
+                                       disabled aria-describedby="erro-senha-atual">
                                 <button type="button" class="mostrar-senha"
                                         data-target="senha-atual" aria-label="Mostrar senha">◉</button>
                             </div>
+                            <small class="field-error" id="erro-senha-atual" data-field-error-for="senhaAtual" hidden></small>
                         </div>
 
                         <div class="campo-perfil">
@@ -184,21 +191,23 @@
                             <div class="campo-senha">
                                 <input type="password" id="nova-senha"
                                        name="novaSenha" placeholder="Digite a nova senha"
-                                       disabled>
+                                       disabled aria-describedby="erro-nova-senha-perfil">
                                 <button type="button" class="mostrar-senha"
                                         data-target="nova-senha" aria-label="Mostrar senha">◉</button>
                             </div>
+                            <small class="field-error" id="erro-nova-senha-perfil" data-field-error-for="novaSenha" hidden></small>
                         </div>
 
                         <div class="campo-perfil">
                             <label for="confirmar-senha">Confirmar nova senha</label>
                             <div class="campo-senha">
                                 <input type="password" id="confirmar-senha"
-                                       name="confirmarSenha"
-                                       placeholder="Confirme a nova senha" disabled>
+                                       name="confirmacaoNovaSenha"
+                                       placeholder="Confirme a nova senha" disabled aria-describedby="erro-confirmacao-senha">
                                 <button type="button" class="mostrar-senha"
                                         data-target="confirmar-senha" aria-label="Mostrar senha">◉</button>
                             </div>
+                            <small class="field-error" id="erro-confirmacao-senha" data-field-error-for="confirmacaoNovaSenha" hidden></small>
                         </div>
                     </div>
 

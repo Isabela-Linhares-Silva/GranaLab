@@ -37,40 +37,47 @@
                 <!-- Campos comuns (T018, T019) -->
                 <div class="campo">
                     <label for="nome">Nome</label>
-                    <input type="text" id="nome" placeholder="Digite seu nome" maxlength="100" required>
+                    <input type="text" id="nome" name="nome" placeholder="Digite seu nome" maxlength="100" required aria-describedby="erro-nome">
+                    <small class="field-error" id="erro-nome" data-field-error-for="nome" hidden></small>
                 </div>
                 <!-- Campos específicos Aluno (T018) -->
                 <div class="profile-fields campos-aluno" id="campos-aluno">
                     <div class="campo">
                         <label for="data-nascimento">Data de nascimento</label>
-                        <input type="date" id="data-nascimento" required>
+                        <input type="date" id="data-nascimento" name="dataNascimento" required aria-describedby="erro-data-nascimento">
+                        <small class="field-error" id="erro-data-nascimento" data-field-error-for="data-nascimento" hidden></small>
                     </div>
                     <div class="campo">
                         <label for="genero">Gênero</label>
-                        <select id="genero" required>
+                        <select id="genero" name="genero" required aria-describedby="erro-genero">
                             <option value="">Selecione</option>
                             <option value="M">Masculino</option>
                             <option value="F">Feminino</option>
                             <option value="O">Outro</option>
                         </select>
+                        <small class="field-error" id="erro-genero" data-field-error-for="genero" hidden></small>
                     </div>
                 </div>
                 <!-- Campo específico Mentor (T019) -->
                 <div class="profile-fields campo campos-mentor" id="campos-mentor" hidden>
                     <label for="escola">Instituição de ensino / Escola</label>
-                    <input type="text" id="escola" placeholder="Nome da escola (opcional)" maxlength="100">
+                    <input type="text" id="escola" name="escolaAtua" placeholder="Nome da escola (opcional)" maxlength="100" aria-describedby="erro-escola">
+                    <small class="field-error" id="erro-escola" data-field-error-for="escola" hidden></small>
                 </div>
                 <div class="campo">
                     <label for="email">E-mail</label>
-                    <input type="email" id="email" placeholder="Digite seu e-mail" maxlength="100" required>
+                    <input type="email" id="email" name="email" placeholder="Digite seu e-mail" maxlength="100" required aria-describedby="erro-email">
+                    <small class="field-error" id="erro-email" data-field-error-for="email" hidden></small>
                 </div>
                 <div class="campo">
                     <label for="senha">Senha</label>
-                    <input type="password" id="senha" placeholder="Crie uma senha" maxlength="255" required>
+                    <input type="password" id="senha" name="senha" placeholder="Crie uma senha" maxlength="255" required aria-describedby="erro-senha">
+                    <small class="field-error" id="erro-senha" data-field-error-for="senha" hidden></small>
                 </div>
                 <div class="campo">
                     <label for="confirma-senha">Confirmação de senha</label>
-                    <input type="password" id="confirma-senha" placeholder="Repita sua senha" required>
+                    <input type="password" id="confirma-senha" name="confirmaSenha" placeholder="Repita sua senha" required aria-describedby="erro-confirma-senha">
+                    <small class="field-error" id="erro-confirma-senha" data-field-error-for="confirma-senha" hidden></small>
                 </div>
                 <div id="mensagem-erro"
                     class="form-message"

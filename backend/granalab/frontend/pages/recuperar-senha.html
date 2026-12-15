@@ -21,7 +21,7 @@
             <form class="auth-card" id="form-recuperar-senha" novalidate>
                 <h2>Recuperar senha</h2>
                 <p class="subtitle">Informe o e-mail associado à sua conta para solicitar um token de redefinição.</p>
-                <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" maxlength="100" autocomplete="email" placeholder="Digite seu e-mail" required></div>
+                <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" maxlength="100" autocomplete="email" placeholder="Digite seu e-mail" required aria-describedby="erro-email-recuperacao"><small class="field-error" id="erro-email-recuperacao" data-field-error-for="email" hidden></small></div>
                 <div id="mensagem-recuperacao" class="form-message" role="status" aria-live="polite" hidden></div>
                 <button type="submit" class="button button-primary" id="btn-recuperar">Solicitar token</button>
                 <a href="../index.html" class="button button-outline">Voltar ao login</a>
