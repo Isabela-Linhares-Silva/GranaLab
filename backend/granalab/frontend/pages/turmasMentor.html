@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GranaLab - Minhas turmas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../resources/css/style.css">
+    <link rel="stylesheet" href="../resources/css/turmas.css">
+</head>
+
+<body class="pagina-turmas pagina-turmas-mentor">
+
+    <!-- CABEÇALHO -->
+
+    <header class="navbar-principal">
+
+        <a href="menu.html" aria-label="Menu principal">
+            <img src="../resources/img/Monograma.png"
+                 alt="GranaLab"
+                 class="logo-nav-img">
+        </a>
+
+        <div class="usuario-dropdown-container">
+
+            <button type="button"
+                    class="trigger-dropdown"
+                    id="dropdown-toggle"
+                    aria-label="Menu do usuário"
+                    aria-controls="user-menu"
+                    aria-expanded="false">
+
+                <img src="../resources/img/Tartaruga.jpeg"
+                     alt="Avatar do Mentor"
+                     class="avatar-nav-img"
+                     id="avatar-menu">
+
+                <span class="seta-dropdown">⌄</span>
+
+            </button>
+
+            <div class="menu-dropdown-card" id="user-menu" hidden>
+
+                <div class="dropdown-header">
+
+                    <img src="../resources/img/Tartaruga.jpeg"
+                         alt="Avatar"
+                         class="avatar-dropdown-img"
+                         id="avatar-dropdown-menu">
+
+                    <span class="dropdown-username"
+                          id="nome-dropdown-menu">@usuario</span>
+
+                    <span class="dropdown-tipoperfil">
+                        Mentor
+                    </span>
+
+                </div>
+
+                <hr class="dropdown-divisor">
+
+                <ul class="dropdown-links">
+                    <li><a href="menu.html">Menu principal</a></li>
+                    <li><a href="editarPerfil.html">Editar perfil</a></li>
+                    <li>
+                        <a href="../index.html"
+                           class="link-sair"
+                           id="sair-mentor">Sair</a>
+                    </li>
+                </ul>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+
+    <main class="turmas-container">
+
+        <p class="turma-aviso" id="aviso-demo" hidden>
+            Modo de demonstração — dados fictícios.
+        </p>
+
+        <!-- LISTA DE TURMAS -->
+
+        <section id="tela-turmas">
+
+            <div class="turmas-cabecalho">
+
+                <div>
+
+                    <div class="turmas-titulo">
+
+                        <a href="menu.html"
+                           class="turma-voltar"
+                           aria-label="Voltar ao menu">←</a>
+
+                        <h1 id="titulo-turmas" tabindex="-1">
+                            Turmas
+                        </h1>
+
+                    </div>
+
+                    <p class="turmas-subtitulo"
+                       id="subtitulo-turmas"
+                       hidden>
+                        Um espaço para aprender com seus alunos.
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        class="turma-botao"
+                        id="btn-criar-topo"
+                        hidden>
+                    + Criar turma
+                </button>
+
+            </div>
+
+            <p id="carregando-turmas" role="status">
+                Carregando suas turmas...
+            </p>
+
+            <p id="mensagem-turmas"
+               class="turma-mensagem"
+               role="alert"
+               hidden>
+            </p>
+
+            <button type="button"
+                    class="turma-botao"
+                    id="tentar-novamente"
+                    hidden>
+                Tentar novamente
+            </button>
+
+
+            <!-- MENTOR SEM TURMAS -->
+
+            <div class="turmas-vazio"
+                 id="turmas-vazio"
+                 hidden>
+
+                <img src="../resources/img/Turmas.png"
+                     alt=""
+                     class="turmas-ilustracao">
+
+                <h2>Sua primeira turma começa aqui</h2>
+
+                <p>
+                    Crie uma turma e compartilhe o código<br>
+                    com seus alunos.
+                </p>
+
+                <button type="button"
+                        class="turma-botao"
+                        id="btn-criar-vazio">
+                    + Criar turma
+                </button>
+
+            </div>
+
+
+            <!-- TURMAS CRIADAS -->
+
+            <div class="grid-turmas"
+                 id="lista-turmas"
+                 hidden>
+            </div>
+
+        </section>
+
+
+        <!-- ATIVIDADES DA TURMA -->
+
+        <section id="tela-atividades" hidden>
+
+            <button type="button"
+                    class="turma-voltar voltar-turmas"
+                    id="voltar-turmas">
+                ← Turmas
+            </button>
+
+            <h1 class="turma-nome"
+                id="nome-turma"
+                tabindex="-1">
+            </h1>
+
+            <!-- CÓDIGO DA TURMA -->
+
+            <div class="turma-codigo">
+
+                <span>
+                    Código da turma:
+                    <strong id="codigo-turma"></strong>
+                </span>
+
+                <button type="button"
+                        class="btn-copiar-codigo"
+                        id="copiar-codigo"
+                        hidden>
+                    Copiar código
+                </button>
+
+            </div>
+
+            <p id="feedback-codigo"
+               class="feedback-codigo"
+               role="status">
+            </p>
+
+
+            <!-- CABEÇALHO DAS ATIVIDADES -->
+
+            <div class="atividades-cabecalho">
+
+                <h2 class="atividades-titulo">
+                    Atividades da turma
+                </h2>
+
+                <button type="button"
+                        class="turma-botao"
+                        id="btn-adicionar-atividade">
+                    + Adicionar atividade
+                </button>
+
+            </div>
+
+            <p id="quantidade-atividades"
+               class="turmas-subtitulo">
+            </p>
+
+            <p id="aviso-atividades"
+               class="turma-aviso"
+               hidden>
+            </p>
+
+            <div id="lista-atividades"
+                 class="lista-atividades">
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MODAL: CRIAR TURMA -->
+
+    <dialog class="modal-turma"
+            id="modal-criar"
+            aria-labelledby="titulo-modal">
+
+        <div class="modal-turma-cabecalho">
+
+            <h2 id="titulo-modal">Criar turma</h2>
+
+            <button type="button"
+                    class="modal-turma-fechar"
+                    data-fechar="modal-criar"
+                    aria-label="Fechar">×</button>
+
+        </div>
+
+        <form id="form-criar-turma">
+
+            <div class="campo">
+
+                <label for="titulo-nova-turma">
+                    Nome da turma
+                </label>
+
+                <input type="text"
+                       id="titulo-nova-turma"
+                       name="titulo"
+                       placeholder="Ex.: 1º ano A"
+                       maxlength="100"
+                       required>
+
+            </div>
+
+            <p class="turma-ajuda">
+                Depois de criar, você receberá um código
+                para compartilhar com seus alunos.
+            </p>
+
+            <p id="erro-criar-turma"
+               class="turma-mensagem"
+               role="alert"
+               hidden>
+            </p>
+
+            <button type="submit" class="turma-botao">
+                Criar turma
+            </button>
+
+            <button type="button"
+                    class="btn-cancelar-modal"
+                    data-fechar="modal-criar">
+                Cancelar
+            </button>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- MODAL: ADICIONAR ATIVIDADE -->
+
+    <dialog class="modal-turma"
+            id="modal-atividade"
+            aria-labelledby="titulo-modal-atividade">
+
+        <div class="modal-turma-cabecalho">
+
+            <h2 id="titulo-modal-atividade">
+                Adicionar atividade
+            </h2>
+
+            <button type="button"
+                    class="modal-turma-fechar"
+                    data-fechar="modal-atividade"
+                    aria-label="Fechar">×</button>
+
+        </div>
+
+        <form id="form-adicionar-atividade">
+
+            <div class="campo">
+
+                <label for="atividade-selecionada">
+                    Atividade
+                </label>
+
+                <select id="atividade-selecionada" required>
+
+                    <option value="">Selecione</option>
+
+                    <option value="dinheiro">
+                        Seu dinheiro no dia a dia
+                    </option>
+
+                    <option value="necessidade">
+                        Necessidade ou desejo?
+                    </option>
+
+                    <option value="anuncios">
+                        Por trás dos anúncios
+                    </option>
+
+                    <option value="video">
+                        Vale a pena comprar agora?
+                    </option>
+
+                    <option value="desmonte">
+                        Oferta boa ou cilada?
+                    </option>
+
+                    <option value="conteudo">
+                        Planejando sua mesada
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="data-atividade">
+                    Data de entrega
+                </label>
+
+                <input type="date"
+                       id="data-atividade"
+                       required>
+
+            </div>
+
+            <p id="erro-atividade"
+               class="turma-mensagem"
+               role="alert"
+               hidden>
+            </p>
+
+            <button type="submit" class="turma-botao">
+                Publicar atividade
+            </button>
+
+            <button type="button"
+                    class="btn-cancelar-modal"
+                    data-fechar="modal-atividade">
+                Cancelar
+            </button>
+
+        </form>
+
+    </dialog>
+
+    <script src="../resources/js/turmasMentor.js" defer></script>
+
+</body>
+</html>

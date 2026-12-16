@@ -197,6 +197,19 @@ function configurarMenuPrincipal() {
     const nome = usuario.nome || '@usuario';
     elementoNome.textContent = nome;
 
+    // Direcionar para a área de turmas conforme o perfil
+
+    const linkTurmas = document.getElementById('link-turmas');
+    const perfil = normalizarPerfil(usuario.tipoPerfil);
+
+    if (linkTurmas) {
+
+        linkTurmas.href = perfil === 'mentor'
+            ? 'turmasMentor.html'
+            : 'turmas.html';
+
+    }
+
     const nomeDropdown = document.getElementById('nome-dropdown-menu');
     const tipoDropdown = document.getElementById('tipo-dropdown-menu');
     if (nomeDropdown) nomeDropdown.textContent = nome;
