@@ -206,7 +206,11 @@
     try {
         const token = sessionStorage.getItem('granalab.token');
 
-        if (token) {
+        const modoDemo =
+            new URLSearchParams(window.location.search)
+                .get('demo') === '1';
+
+        if (token && !modoDemo) {
             usuario = JSON.parse(
                 sessionStorage.getItem('granalab.usuario') || 'null'
             );
@@ -745,4 +749,15 @@
 
     atualizarLista();
 
-})();
+    const quizDaUrl =
+        new URLSearchParams(window.location.search)
+            .get('quiz');
+
+    if (
+        quizDaUrl &&
+        Object.prototype.hasOwnProperty.call(quizzes, quizDaUrl)
+    ) {
+        iniciarQuiz(quizDaUrl);
+    }
+
+    })();
