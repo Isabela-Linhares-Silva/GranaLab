@@ -1,0 +1,378 @@
+.pagina-videoaulas {
+    min-height: 100vh;
+    margin: 0;
+    background: #ffffff;
+    color: #252a3a;
+    font-family: 'Varela Round', sans-serif;
+}
+
+.pagina-videoaulas [hidden] {
+    display: none !important;
+}
+
+
+/* CABEÇALHO */
+
+.pagina-videoaulas .navbar-principal {
+    min-height: 65px;
+    padding: 10px 4%;
+    border-bottom: 1px solid #e5e9ed;
+}
+
+.pagina-videoaulas .logo-nav-img {
+    width: 40px;
+    height: auto;
+}
+
+.pagina-videoaulas .avatar-nav-img {
+    width: 38px;
+    height: 38px;
+    border: none;
+    object-fit: cover;
+}
+
+.pagina-videoaulas .trigger-dropdown {
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.pagina-videoaulas .seta-dropdown {
+    font-size: 18px;
+    color: #343947;
+}
+
+
+/* CONTEÚDO PRINCIPAL */
+
+.videoaulas-container {
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 28px 4% 45px;
+}
+
+.videoaulas-cabecalho {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.videoaulas-cabecalho h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.videoaulas-cabecalho p {
+    margin: 0;
+    color: #596273;
+    font-size: 14px;
+}
+
+.videoaulas-voltar {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #596273;
+    font-family: inherit;
+    font-size: 25px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.videoaulas-voltar:hover {
+    color: var(--teal-dark);
+}
+
+
+/* GRID DE VIDEOAULAS */
+
+.grid-videoaulas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 20px;
+}
+
+.video-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #252a3a;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+
+/* MINIATURAS */
+
+.video-miniatura {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #dff6f6;
+}
+
+.video-miniatura img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .25s ease;
+}
+
+.video-card:hover .video-miniatura img {
+    transform: scale(1.04);
+}
+
+
+/* ÍCONE DE REPRODUÇÃO */
+
+.video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #58c9c7;
+    color: #17383a;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+.video-card:hover .video-play,
+.video-card:focus-visible .video-play {
+    opacity: 1;
+}
+
+
+/* DURAÇÃO DO VÍDEO */
+
+.video-duracao {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 75%);
+    color: #ffffff;
+    font-size: 11px;
+}
+
+
+/* TÍTULO DO CARD */
+
+.video-card-titulo {
+    display: block;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.video-card:hover .video-card-titulo {
+    color: var(--teal-dark);
+}
+
+
+/* TELA DE REPRODUÇÃO */
+
+.voltar-videoaulas {
+    display: inline-block;
+    margin-bottom: 23px;
+    font-size: 15px;
+}
+
+.reproducao-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+    align-items: start;
+    gap: 28px;
+}
+
+.video-principal {
+    min-width: 0;
+}
+
+.video-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #101318;
+}
+
+.video-player iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-principal h1 {
+    margin: 16px 0 12px;
+    color: #252a3a;
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.video-link-externo {
+    color: var(--teal-dark);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.video-link-externo:hover {
+    text-decoration: underline;
+}
+
+
+/* PRÓXIMOS CONTEÚDOS */
+
+.proximos-conteudos {
+    min-width: 0;
+}
+
+.proximos-conteudos h2 {
+    margin: 0 0 18px;
+    color: #252a3a;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.lista-proximos {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.proximo-video {
+    display: grid;
+    grid-template-columns: minmax(0, 115px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #252a3a;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.proximo-video:hover {
+    background: #f4fafa;
+}
+
+.proximo-video .video-miniatura {
+    border-radius: 7px;
+}
+
+.proximo-video-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 3px 0;
+}
+
+.proximo-video-titulo {
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.proximo-video-duracao {
+    color: #637080;
+    font-size: 11px;
+}
+
+
+/* AVISO DE DEMONSTRAÇÃO */
+
+.videoaulas-aviso {
+    margin: 0 0 20px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fff6d6;
+    color: #806415;
+    font-size: 13px;
+}
+
+
+/* ACESSIBILIDADE */
+
+.video-card:focus-visible,
+.proximo-video:focus-visible,
+.videoaulas-voltar:focus-visible {
+    outline: 2px solid var(--teal-dark);
+    outline-offset: 5px;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+
+    .grid-videoaulas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reproducao-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .proximos-conteudos {
+        margin-top: 10px;
+    }
+
+    .proximo-video {
+        grid-template-columns: 150px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+
+    .videoaulas-container {
+        padding: 24px 16px;
+    }
+
+    .grid-videoaulas {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .videoaulas-cabecalho h1 {
+        font-size: 24px;
+    }
+
+    .video-principal h1 {
+        font-size: 21px;
+    }
+
+    .proximo-video {
+        grid-template-columns: 120px minmax(0, 1fr);
+    }
+
+    .video-play {
+        opacity: 1;
+    }
+}
