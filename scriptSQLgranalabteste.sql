@@ -63,6 +63,14 @@ create table categoria(
     descricao VARCHAR(1000)
 );
 
+-- Catálogo fixo de categorias do MVP (sem operações de CRUD na aplicação).
+INSERT INTO categoria (id_categoria, titulo, descricao)
+VALUES
+	(1, 'Quizzes', NULL),
+	(2, 'Videoaulas', NULL),
+	(3, 'Desmonte do Anúncio', NULL),
+	(4, 'Turmas', NULL);
+
 create table atividade(
 	id_atividade INT PRIMARY KEY,
     titulo VARCHAR(100) NOT NULL,
