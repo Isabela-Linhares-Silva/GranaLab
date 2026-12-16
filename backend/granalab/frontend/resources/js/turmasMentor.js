@@ -74,7 +74,7 @@
         },
 
         anuncios: {
-            titulo: 'Por trás dos anúncios',
+            titulo: 'Publicidade e consumo consciente',
             tipo: 'Quiz',
             imagem: 'Quizzes.png',
             cor: 'turma-ciano'

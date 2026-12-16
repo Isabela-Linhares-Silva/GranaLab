@@ -145,7 +145,7 @@
         },
 
         anuncios: {
-            titulo: 'Por trás dos anúncios',
+            titulo: 'Publicidade e consumo consciente',
 
             questoes: [
                 {

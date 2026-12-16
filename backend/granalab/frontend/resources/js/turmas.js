@@ -49,18 +49,19 @@
             concluida: true
         },
         {
-            titulo: 'Oferta boa ou cilada?',
+            titulo: 'Dinheiro fácil, será?',
             tipo: 'Desmonte o anúncio',
             imagem: 'Desmonte.png',
             cor: 'turma-roxo',
             data: '2026-12-18',
-            concluida: false
+            concluida: false,
+            link: 'desmonteAnuncio.html?anuncio=dinheiro&demo=1'
         },
         {
             titulo: 'Planejando sua mesada',
             tipo: 'Conteúdo escrito',
             cor: 'turma-verde',
-            data: '2026-12-20',
+            data: '2026-12-10',
             concluida: true
         }
     ];
