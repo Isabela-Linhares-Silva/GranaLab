@@ -501,3 +501,133 @@ a.atividade-card:hover {
         font-size: 14px;
     }
 }
+
+/* TURMAS - ÁREA DO MENTOR ---------------------------------------------------------------------------- */
+
+/* CÓDIGO DA TURMA */
+
+.pagina-turmas-mentor .turma-nome {
+    margin-bottom: 12px;
+}
+
+.turma-codigo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 25px;
+    margin-bottom: 8px;
+    color: #596273;
+    font-size: 13px;
+}
+
+.turma-codigo strong {
+    color: #343947;
+    font-weight: 400;
+    user-select: all;
+}
+
+.btn-copiar-codigo {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--teal-dark);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-copiar-codigo:hover {
+    text-decoration: underline;
+}
+
+.feedback-codigo {
+    margin: 0 0 18px;
+    color: var(--teal-dark);
+    font-size: 12px;
+}
+
+.feedback-codigo:empty {
+    display: none;
+}
+
+
+/* CABEÇALHO DAS ATIVIDADES */
+
+.atividades-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 24px;
+}
+
+.atividades-cabecalho .atividades-titulo {
+    margin: 0;
+}
+
+
+/* CÓDIGO NOS CARDS */
+
+.turma-card-codigo {
+    display: block;
+    margin-bottom: 22px;
+    color: #596273;
+    font-size: 13px;
+}
+
+
+/* STATUS DE PUBLICAÇÃO */
+
+.atividade-status.publicada {
+    color: var(--teal-dark);
+}
+
+
+/* BOTÃO CANCELAR DO MODAL */
+
+.btn-cancelar-modal {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: var(--teal-dark);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-cancelar-modal:hover {
+    text-decoration: underline;
+}
+
+
+/* ACESSIBILIDADE */
+
+.btn-copiar-codigo:focus-visible,
+.btn-cancelar-modal:focus-visible,
+.modal-turma-fechar:focus-visible {
+    outline: 2px solid var(--teal-dark);
+    outline-offset: 3px;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .atividades-cabecalho {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .turma-codigo {
+        gap: 8px 15px;
+    }
+
+    .atividades-cabecalho .turma-botao {
+        width: 100%;
+    }
+}
