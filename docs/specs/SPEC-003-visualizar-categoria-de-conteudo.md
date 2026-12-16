@@ -1,4 +1,4 @@
-# SPEC-004 — Visualizar Categorias de Conteúdos
+# SPEC-003 — Visualizar Categorias de Conteúdos
 
 ID: SPEC-004
 Requisito relacionado: RF004 — Visualizar categorias de conteúdos
@@ -144,3 +144,7 @@ permissões específicas?
 aparecendo?
 6. A seleção de uma categoria deverá abrir uma nova página ou apresentar os
 conteúdos na mesma tela?
+
+# Design referente a essa spec:
+PDF -> tela-inicial-padrao.pdf
+é o modelo de tela esperado
