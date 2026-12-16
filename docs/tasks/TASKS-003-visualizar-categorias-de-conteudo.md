@@ -17,8 +17,8 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 
 - `backend/granalab/frontend/pages/menu.html` já apresenta os quatro cards decididos, com títulos e imagens: Quizzes, Videoaulas, Desmonte do Anúncio e Turmas. O conteúdo está estático; Quizzes aponta para `quizzes.html` e os outros cards usam `href="#"`, comportamento provisório aceito enquanto seus destinos não forem implementados.
 - `backend/granalab/frontend/resources/css/style.css` já contém estilos para a grade e os cards de categoria.
-- `scriptSQLgranalabteste.sql` já cria `categoria` (`id_categoria`, `titulo`, `descricao`), as tabelas `turma` e `aluno_turma` e as relações usadas para associar turmas a Alunos e Mentores. Ainda não há carga inicial das quatro categorias.
-- Não foram localizados entidade, repositório, serviço ou endpoint Java para consultar categorias ou turmas por perfil.
+- `scriptSQLgranalabteste.sql` cria `categoria` (`id_categoria`, `titulo`, `descricao`), as tabelas `turma` e `aluno_turma`, as relações de associação e já inclui a carga inicial das quatro categorias.
+- O back-end já possui entidades, repositórios, serviços e endpoints autenticados para consultar as categorias e as turmas do usuário.
 - O menu ainda não consulta categorias dinamicamente, não atualiza a área corrente ao selecionar uma categoria e não carrega turmas segundo o perfil autenticado.
 - O PDF `docs/design/tela-inicial-padrao.pdf` mostra a composição horizontal para desktop e a composição vertical para celular. As duas versões exibem as mesmas quatro categorias, textos de apoio, ícones e cores: ciano para Quizzes, amarelo para Videoaulas, roxo para Desmonte do Anúncio e verde para Turmas. A versão mobile empilha os cards verticalmente; não é uma alternativa de layout ainda pendente de escolha.
 
@@ -37,7 +37,7 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 #### T001 - Inicializar o catálogo fixo de categorias
 
 - Camada: banco de dados
-- Status: Em andamento
+- Status: Concluída
 - Dependências: Nenhuma.
 - Critérios de conclusão:
   - Usar a tabela `categoria` já existente, sem criar tabela ou alterar o modelo.
@@ -49,19 +49,19 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 #### T002 - Disponibilizar consulta autenticada das categorias fixas
 
 - Camada: back-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T001 e mecanismo de autenticação existente.
 - Critérios de conclusão:
   - Disponibilizar consulta REST autenticada que retorne identificador e título das quatro categorias fixas.
-  - Obter o usuário e seu perfil pelo contexto autenticado, sem confiar em identificador ou tipo de perfil enviado pelo cliente.
-  - Aplicar autorização de acordo com as regras de categoria: Aluno pode consultar as quatro categorias; Mentor pode consultar a categoria Turmas.
+  - Obter a identidade pelo contexto autenticado e validar a conta, sem confiar em identificador ou perfil enviado pelo cliente.
+  - Retornar as quatro categorias para ambos os perfis autenticados, Aluno e Mentor. O perfil não deve filtrar o catálogo.
   - Não criar endpoints para criar, editar ou excluir categorias.
   - Diferenciar lista vazia de falha de consulta; a falha não deve ser convertida em resposta vazia.
 
 #### T003 - Consultar turmas conforme o perfil autenticado
 
 - Camada: back-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: mecanismo de autenticação existente e categoria Turmas disponível em T001/T002.
 - Critérios de conclusão:
   - Para Aluno, consultar somente as turmas relacionadas ao seu registro em `aluno_turma`.
@@ -116,7 +116,7 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 - Dependências: T002, T004 e T005.
 - Critérios de conclusão:
   - Direcionar usuários sem sessão válida ao login.
-  - Refletir as permissões por perfil na interface, sem substituir a autorização obrigatória no back-end.
+  - Apresentar as quatro categorias tanto para Aluno quanto para Mentor; aplicar diferenças de comportamento somente após a seleção, sem substituir a autorização obrigatória no back-end.
   - Permitir selecionar cards por teclado e fornecer nome acessível para cada ação.
   - Se o usuário não selecionar categoria, manter a tela atual (FA002).
   - Não iniciar atualização da área de conteúdo antes da identificação de uma categoria válida.
@@ -126,10 +126,11 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 | Critério funcional | Tarefas responsáveis |
 | --- | --- |
 | Catálogo fixo com as quatro categorias do MVP | T001, T002, T004 |
-| Aluno visualiza categorias e seleciona uma delas | T002, T004, T005, T007 |
+| Aluno e Mentor visualizam as quatro categorias | T002, T004 |
+| Aluno seleciona uma categoria | T005, T007 |
 | Seleção atualiza a área na tela corrente | T005 |
 | Aluno vê somente as turmas às quais está associado | T003, T005 |
-| Mentor vê as turmas que criou | T002, T003, T005, T007 |
+| Mentor vê as turmas que criou ao acessar Turmas | T003, T005, T007 |
 | Lista vazia e falhas são informadas adequadamente | T002, T003, T006 |
 | Categorias não podem ser gerenciadas pelo sistema | T001, T002 |
 
