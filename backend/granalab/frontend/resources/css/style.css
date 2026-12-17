@@ -496,6 +496,33 @@ a { color: var(--teal-dark); }
     margin-bottom: 25px;
 }
 
+.categorias-estado {
+    margin: 20px 0;
+    color: #555;
+    text-align: center;
+}
+
+.categorias-erro {
+    max-width: 560px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+.categorias-erro p {
+    margin: 0 0 12px;
+}
+
+.categorias-erro button {
+    border: 0;
+    cursor: pointer;
+}
+
+.grid-categorias[hidden],
+.categorias-estado[hidden],
+.categorias-erro[hidden] {
+    display: none;
+}
+
 /* Grid de categorias */
 
 .grid-categorias {
@@ -555,6 +582,11 @@ a { color: var(--teal-dark); }
     font-weight: bold;
     width: fit-content;
     color: #FFF;
+}
+
+.btn-explorar:focus-visible {
+    outline: 3px solid #193c3d;
+    outline-offset: 3px;
 }
 
 .btn-ciano-cor {
