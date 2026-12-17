@@ -123,6 +123,7 @@
 
     let minhasTurmas = [];
     let turmaAtual = null;
+    let requisicaoCriando = false;
 
     const chaveDemo = 'granalab.turmas.mentor.demo';
 
@@ -456,7 +457,7 @@
     // CRIAR TURMA
     // ==========================================
 
-    formCriar.addEventListener('submit', evento => {
+    formCriar.addEventListener('submit', async evento => {
 
         evento.preventDefault();
 
@@ -474,53 +475,98 @@
             return;
         }
 
-        if (titulo.length > 100) {
+        if (modoDemo) {
 
-            mostrarMensagem(
-                'erro-criar-turma',
-                'O nome deve possuir até 100 caracteres.'
-            );
+            const novaTurma = {
+                idTurma: Date.now(),
+                titulo,
+                codigo: gerarCodigoDemo(),
+                atividades: []
+            };
 
+            minhasTurmas.push(novaTurma);
+            const salvo = salvarDemo();
+            modalCriar.close();
+            formCriar.reset();
+            renderizarTurmas();
+
+            if (!salvo) {
+                mostrarMensagem(
+                    'mensagem-turmas',
+                    'Turma criada na demonstração, mas não foi possível manter os dados após recarregar.'
+                );
+            }
             return;
         }
 
-        // A criação real depende da API do backend.
+        if (requisicaoCriando) return;
+        requisicaoCriando = true;
 
-        if (!modoDemo) {
+        const botaoEnviar = $('btn-enviar-turma');
+        const textoOriginal = botaoEnviar.textContent;
+        botaoEnviar.disabled = true;
+        botaoEnviar.textContent = 'Criando turma...';
 
+        try {
+            const resposta = await fetch(`${API_BASE_URL}/turmas`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ titulo })
+            });
+
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('granalab.token');
+                sessionStorage.removeItem('granalab.usuario');
+                window.location.replace('../index.html');
+                return;
+            }
+
+            let dados;
+            try {
+                dados = await resposta.json();
+            } catch {
+                dados = null;
+            }
+
+            if (!resposta.ok) {
+                const mensagensPorCodigo = {
+                    EX01: 'Informe o nome da turma.',
+                    EX02: 'Não foi possível registrar a turma. Tente novamente.',
+                    EX03: 'Não foi possível gerar um código exclusivo. Tente novamente.',
+                    EX04: 'Somente Mentores autenticados podem criar turmas.'
+                };
+                const codigo = dados?.codigo;
+                const mensagem = mensagensPorCodigo[codigo]
+                    || dados?.erro
+                    || 'Não foi possível criar a turma. Tente novamente.';
+                throw new Error(mensagem);
+            }
+
+            if (dados?.idTurma == null || !dados?.titulo || !dados?.codigo) {
+                throw new Error('O servidor retornou dados incompletos para a turma.');
+            }
+
+            minhasTurmas.push(dados);
+            renderizarTurmas();
+            modalCriar.close();
+            formCriar.reset();
+            abrirTurma(dados);
+            $('feedback-codigo').textContent =
+                'Turma criada com sucesso. Compartilhe este código com seus alunos.';
+
+        } catch (erro) {
             mostrarMensagem(
                 'erro-criar-turma',
-                'A criação de turmas ainda não está disponível no servidor.'
+                erro.message || 'Não foi possível criar a turma. Tente novamente.'
             );
-
-            return;
-        }
-
-        const novaTurma = {
-
-            idTurma: Date.now(),
-            titulo: titulo,
-            codigo: gerarCodigoDemo(),
-            atividades: []
-
-        };
-
-        minhasTurmas.push(novaTurma);
-
-        const salvo = salvarDemo();
-
-        modalCriar.close();
-
-        formCriar.reset();
-
-        renderizarTurmas();
-
-        if (!salvo) {
-
-            mostrarMensagem(
-                'mensagem-turmas',
-                'Turma criada na demonstração, mas não foi possível manter os dados após recarregar.'
-            );
+        } finally {
+            requisicaoCriando = false;
+            botaoEnviar.disabled = false;
+            botaoEnviar.textContent = textoOriginal;
         }
     });
 

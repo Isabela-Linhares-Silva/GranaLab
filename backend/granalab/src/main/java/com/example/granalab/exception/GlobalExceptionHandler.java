@@ -31,12 +31,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<Map<String, Object>> handleValidation(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> campos = new HashMap<>();
         String codigo = "DADOS_INVALIDOS";
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             campos.putIfAbsent(error.getField(), error.getDefaultMessage());
             String codigoCampo = codigoValidacao(error);
+            if (isCriacaoTurma(request) && "titulo".equals(error.getField())
+                    && "EX001".equals(codigoCampo)) {
+                codigoCampo = "EX01";
+            }
             if ("DADOS_INVALIDOS".equals(codigo) || "EX001".equals(codigoCampo)) {
                 codigo = codigoCampo;
             }
@@ -75,6 +80,14 @@ public class GlobalExceptionHandler {
             return respostaErro(HttpStatus.CONFLICT, "NOME_DUPLICADO", "Nome já está em uso",
                     Map.of("nome", "Nome já está em uso"));
         }
+        if (isCriacaoTurma(request)) {
+            if (violacaoDaColuna(detalheInterno, "codigo", "uq_turma_codigo")) {
+                return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX03",
+                        "Não foi possível gerar um código exclusivo para a turma");
+            }
+            return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX02",
+                    "Não foi possível registrar a turma");
+        }
         if (isCadastro(request)) {
             return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX005", "Não foi possível concluir o cadastro");
         }
@@ -85,6 +98,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Map<String, Object>> handleFalhaPersistencia(
             DataAccessException ex, HttpServletRequest request) {
+        if (isCriacaoTurma(request)) {
+            return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX02",
+                    "Não foi possível registrar a turma");
+        }
         if (isCadastro(request)) {
             return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX005", "Não foi possível concluir o cadastro");
         }
@@ -111,6 +128,11 @@ public class GlobalExceptionHandler {
 
     private boolean isCadastro(HttpServletRequest request) {
         return request.getRequestURI().startsWith("/auth/cadastro/");
+    }
+
+    private boolean isCriacaoTurma(HttpServletRequest request) {
+        return "POST".equalsIgnoreCase(request.getMethod())
+                && request.getRequestURI().equals(request.getContextPath() + "/turmas");
     }
 
     private String cadeiaMensagens(Throwable erro) {
