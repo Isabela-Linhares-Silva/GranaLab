@@ -1,6 +1,7 @@
 package com.example.granalab.controller;
 
 import com.example.granalab.dto.CriarTurmaRequest;
+import com.example.granalab.dto.EntrarTurmaRequest;
 import com.example.granalab.dto.TurmaResponse;
 import com.example.granalab.security.UsuarioAutenticado;
 import com.example.granalab.service.TurmaService;
@@ -36,6 +37,14 @@ public class TurmaController {
             @AuthenticationPrincipal UsuarioAutenticado autenticado,
             @Valid @RequestBody CriarTurmaRequest request) {
         TurmaResponse resposta = turmaService.criar(autenticado.idUser(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+    }
+
+    @PostMapping("/entrar")
+    public ResponseEntity<TurmaResponse> entrarEmTurma(
+            @AuthenticationPrincipal UsuarioAutenticado autenticado,
+            @Valid @RequestBody EntrarTurmaRequest request) {
+        TurmaResponse resposta = turmaService.entrar(autenticado.idUser(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 }

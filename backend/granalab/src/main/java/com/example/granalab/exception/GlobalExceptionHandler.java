@@ -50,8 +50,15 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> handleBodyInvalido(HttpMessageNotReadableException ex) {
+    public ResponseEntity<Map<String, Object>> handleBodyInvalido(
+            HttpMessageNotReadableException ex, HttpServletRequest request) {
         String detalheInterno = cadeiaMensagens(ex).toLowerCase();
+        if (isEntradaTurma(request)) {
+            boolean corpoAusente = detalheInterno.contains("required request body is missing");
+            return respostaErro(HttpStatus.BAD_REQUEST, corpoAusente ? "EX001" : "EX002",
+                    corpoAusente ? "Informe o código da turma" : "Código de turma inválido",
+                    Map.of("codigo", corpoAusente ? "Informe o código da turma" : "Código de turma inválido"));
+        }
         if (detalheInterno.contains(LocalDate.class.getName().toLowerCase())
                 && detalheInterno.contains("datanascimento")) {
             return respostaErro(HttpStatus.BAD_REQUEST, "EX007", "Data de nascimento inválida",
@@ -88,6 +95,13 @@ public class GlobalExceptionHandler {
             return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX02",
                     "Não foi possível registrar a turma");
         }
+        if (isEntradaTurma(request)) {
+            if (detalheInterno.contains("uq_aluno_turma_aluno_turma")) {
+                return respostaErro(HttpStatus.CONFLICT, "EX004", "Você já participa desta turma");
+            }
+            return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX005",
+                    "Não foi possível realizar sua entrada na turma");
+        }
         if (isCadastro(request)) {
             return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX005", "Não foi possível concluir o cadastro");
         }
@@ -101,6 +115,10 @@ public class GlobalExceptionHandler {
         if (isCriacaoTurma(request)) {
             return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX02",
                     "Não foi possível registrar a turma");
+        }
+        if (isEntradaTurma(request)) {
+            return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX006",
+                    "Não foi possível comunicar com o sistema para entrar na turma");
         }
         if (isCadastro(request)) {
             return respostaErro(HttpStatus.INTERNAL_SERVER_ERROR, "EX005", "Não foi possível concluir o cadastro");
@@ -133,6 +151,11 @@ public class GlobalExceptionHandler {
     private boolean isCriacaoTurma(HttpServletRequest request) {
         return "POST".equalsIgnoreCase(request.getMethod())
                 && request.getRequestURI().equals(request.getContextPath() + "/turmas");
+    }
+
+    private boolean isEntradaTurma(HttpServletRequest request) {
+        return "POST".equalsIgnoreCase(request.getMethod())
+                && request.getRequestURI().equals(request.getContextPath() + "/turmas/entrar");
     }
 
     private String cadeiaMensagens(Throwable erro) {

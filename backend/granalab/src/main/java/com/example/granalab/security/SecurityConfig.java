@@ -53,6 +53,15 @@ public class SecurityConfig {
                 )
                 .addFilterBefore(new TokenAuthenticationFilter(tokenService), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, exception) -> {
+                    boolean entradaTurma = "POST".equalsIgnoreCase(request.getMethod())
+                            && request.getRequestURI().equals(request.getContextPath() + "/turmas/entrar");
+                    if (entradaTurma) {
+                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        response.setCharacterEncoding("UTF-8");
+                        response.getWriter().write("{\"erro\":\"Sessão inválida ou expirada\",\"codigo\":\"EX007\",\"sucesso\":false}");
+                        return;
+                    }
                     boolean criacaoTurma = "POST".equalsIgnoreCase(request.getMethod())
                             && request.getRequestURI().equals(request.getContextPath() + "/turmas");
                     if (criacaoTurma) {

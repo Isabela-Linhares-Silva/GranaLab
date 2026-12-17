@@ -52,9 +52,10 @@ create table turma(
 
 create table aluno_turma(
 	id_aluno_turma INT PRIMARY KEY,
-    id_turma int,
-    id_aluno int,
+    id_turma INT NOT NULL,
+    id_aluno INT NOT NULL,
     porc_desempenho int,
+    CONSTRAINT uq_aluno_turma_aluno_turma UNIQUE (id_aluno, id_turma),
     FOREIGN KEY (id_turma) REFERENCES turma(id_turma),
     FOREIGN KEY (id_aluno) REFERENCES aluno(id_aluno)
 );
