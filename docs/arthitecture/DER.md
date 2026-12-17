@@ -78,8 +78,8 @@ Identifica a turma, seu mentor responsável e os indicadores de participação.
 | Atributo          | Tipo SQL       | Chave ou referência     | Aceita NULL |
 | ----------------- | -------------- | ----------------------- | ----------- |
 | `id_turma`        | `INT`          | PK                      | Não         |
-| `codigo`          | `VARCHAR(100)` | —                       | Não         |
-| `titulo`          | `VARCHAR(100)` | —                       | Não         |
+| `codigo`          | `VARCHAR(6)`   | UNIQUE; exatamente 6 caracteres alfanuméricos | Não |
+| `titulo`          | `LONGTEXT`     | Até 4.294.967.295 bytes (limite técnico MySQL); sem limite funcional na SPEC-018 | Não |
 | `progresso_medio` | `INT`          | —                       | Sim         |
 | `quant_alunos`    | `INT`          | —                       | Sim         |
 | `id_mentor`       | `INT`          | FK → `mentor.id_mentor` | Não         |
@@ -91,8 +91,8 @@ Representa a matrícula de um aluno em uma turma e guarda seu percentual de dese
 | Atributo          | Tipo SQL | Chave ou referência   | Aceita NULL |
 | ----------------- | -------- | --------------------- | ----------- |
 | `id_aluno_turma`  | `INT`    | PK                    | Não         |
-| `id_turma`        | `INT`    | FK → `turma.id_turma` | Sim         |
-| `id_aluno`        | `INT`    | FK → `aluno.id_aluno` | Sim         |
+| `id_turma`        | `INT`    | FK → `turma.id_turma`; parte da chave única `(id_aluno, id_turma)` | Não |
+| `id_aluno`        | `INT`    | FK → `aluno.id_aluno`; parte da chave única `(id_aluno, id_turma)` | Não |
 | `porc_desempenho` | `INT`    | —                     | Sim         |
 
 ### `categoria`
@@ -188,7 +188,7 @@ Armazena o texto de uma opção de resposta e a indicação de que ela é corret
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Conta e perfis                 | Cada aluno e cada mentor referenciam exatamente uma conta. Por ser também chave primária, o identificador da conta ocorre no máximo uma vez em cada tabela de perfil. O SQL permite criar a conta antes do perfil e não verifica a correspondência entre o perfil criado e o valor de `tipo_perfil`. |
 | Mentor e turmas                | Cada turma tem um mentor responsável. Um mentor pode gerenciar várias turmas ou ainda não ter criado nenhuma.                                                                                                                                                                                        |
-| Alunos e turmas                | A tabela `aluno_turma` permite matricular um aluno em várias turmas e receber vários alunos na mesma turma. O SQL permite deixar qualquer uma das duas referências vazia.                                                                                                                            |
+| Alunos e turmas                | A tabela `aluno_turma` permite matricular um aluno em várias turmas e receber vários alunos na mesma turma. As referências são obrigatórias e o par `(id_aluno, id_turma)` é único, evitando matrícula duplicada. |
 | Autoria e classificação        | Cada atividade pode referenciar até um mentor criador e até uma categoria. Um mentor pode criar várias atividades, e uma categoria pode reunir várias atividades.                                                                                                                                    |
 | Alunos e atividades            | Cada linha de `aluno_atividade` exige um aluno e uma atividade. O progresso é individual e identificado pelo par aluno–atividade.                                                                                                                                                                    |
 | Turmas e atividades            | Cada linha de `turma_atividade` exige uma turma e uma atividade. A mesma atividade pode ser atribuída a diversas turmas, cada uma com sua descrição e pontuação máxima.                                                                                                                              |
@@ -199,7 +199,7 @@ Armazena o texto de uma opção de resposta e a indicação de que ela é corret
 
 - **Chaves primárias.** Cada tabela possui uma PK inteira de uma coluna. O script exige identificadores únicos e preenchidos. A geração com `AUTO_INCREMENT` não está declarada.
 - **Chaves estrangeiras.** As 14 FKs estão identificadas na seção 3. Quando uma FK recebe um valor, o registro referenciado deve existir. Em `aluno` e `mentor`, o mesmo campo exerce as funções de PK e FK.
-- **Unicidade.** Além das PKs, o modelo exige e-mail e nome/nickname únicos em `usuario`, par único `(id_aluno, id_atv)` em `aluno_atividade` e par único `(id_turma, id_atv)` em `turma_atividade`. A definição atual do SQL permite repetir o nome, o código de turma e o par aluno–turma em matrículas.
+- **Unicidade.** Além das PKs, o modelo exige e-mail e nome/nickname únicos em `usuario`, código único em `turma`, pares únicos `(id_aluno, id_turma)` em `aluno_turma`, `(id_aluno, id_atv)` em `aluno_atividade` e `(id_turma, id_atv)` em `turma_atividade`. O nome da turma pode se repetir.
 - **Nome/nickname.** Conforme a SPEC-002, `usuario.nome` deve ter entre 5 e 100 caracteres e ser único. O máximo é coberto por `VARCHAR(100)`; o mínimo requer uma restrição de comprimento além de `NOT NULL`.
 - **Avatar.** Conforme a SPEC-002, `usuario.url_avatar` deve conter o caminho relativo estável de uma opção oficial do catálogo e não pode ser nulo após a criação da conta. A escolha aleatória inicial e a validação contra o catálogo são responsabilidades do backend; o DER não enumera nem armazena os arquivos dos ícones.
 - **Obrigatoriedade.** As colunas marcadas com “Não” em **Aceita NULL** são obrigatórias. Por exemplo, toda turma exige código, título e mentor. Em `atividade`, o título é obrigatório e as referências ao criador e à categoria são opcionais. A SPEC-002 requer avatar atribuído e persistido para toda conta; o SQL atual ainda permite `url_avatar` nulo.

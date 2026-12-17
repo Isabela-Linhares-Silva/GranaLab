@@ -56,39 +56,19 @@
             <h2>O que vamos aprender hoje?</h2>
             <p class="sub-categoria">Escolha uma categoria para começar.</p>
 
-            <div class="grid-categorias">
-                <!-- Card 1: Quizzes -->
-                <div class="card-categoria card-ciano">
-                    <img src="../resources/img/Quizzes.png" class="categoria-img" >
-                    <h3>Quizzes</h3>
-                    <p>Teste seus conhecimentos de um jeito divertido.</p>
-                    <a href="quizzes.html" class="btn-explorar btn-ciano-cor">Explorar &rarr;</a>
-                </div>
-
-                <!-- Card 2: Videoaulas -->
-                <div class="card-categoria card-amarelo">
-                    <img src="../resources/img/Videos.png" class="categoria-img" >
-                    <h3>Videoaulas</h3>
-                    <p>Entenda o dinheiro com explicações simples.</p>
-                    <a href="videoaulas.html" class="btn-explorar btn-amarelo-cor">Explorar &rarr;</a>
-                </div>
-
-                <!-- Card 3: Desmonte o Anúncio -->
-                <div class="card-categoria card-roxo">
-                    <img src="../resources/img/Desmonte.png" class="categoria-img" >
-                    <h3>Desmonte o Anúncio</h3>
-                    <p>Descubra o que está por trás das promessas.</p>
-                    <a href="#" class="btn-explorar btn-roxo-cor">Explorar &rarr;</a>
-                </div>
-
-                <!-- Card 4: Turmas -->
-                <div class="card-categoria card-verde">
-                    <img src="../resources/img/Turmas.png" class="categoria-img" >
-                    <h3>Turmas</h3>
-                    <p>Aprenda e compartilhe descobertas com sua turma.</p>
-                    <a href="turmas.html" class="btn-explorar btn-verde-cor" id="link-turmas">Explorar &rarr;</a>
-                </div>
+            <p class="categorias-estado" id="categorias-carregando" role="status">
+                Carregando categorias...
+            </p>
+            <p class="categorias-estado" id="categorias-vazio" role="status" hidden>
+                Não há categorias disponíveis no momento.
+            </p>
+            <div class="categorias-erro form-message" id="categorias-erro" role="alert" hidden>
+                <p id="categorias-mensagem-erro">Não foi possível carregar as categorias.</p>
+                <button type="button" class="btn-explorar btn-ciano-cor" id="tentar-categorias">
+                    Tentar novamente
+                </button>
             </div>
+            <div class="grid-categorias" id="grid-categorias" aria-busy="true" hidden></div>
         </section>
     </main>
 

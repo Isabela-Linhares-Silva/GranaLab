@@ -8,26 +8,25 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 
 - O catálogo do MVP contém exatamente **Quizzes**, **Videoaulas**, **Desmonte do Anúncio** e **Turmas**. Campanhas não faz parte do MVP.
 - As categorias são fixas. Sua carga inicial é feita diretamente no banco/script SQL; a aplicação não terá operações de criação, edição ou remoção de categorias.
-- Selecionar uma categoria atualiza a área de conteúdo na mesma tela. A apresentação dos conteúdos em si será especificada posteriormente.
-- Até a tela de conteúdo específica ser implementada, os cards que ainda não possuem destino podem manter `href="#"`, como no menu atual.
+- Selecionar uma categoria abre o destino correspondente já existente no projeto. As listagens persistidas de conteúdo continuam no escopo da SPEC-004.
 - A categoria **Turmas** tem comportamento por perfil: Aluno consulta as turmas às quais está associado; Mentor consulta as turmas que criou.
 - A regra de acesso por perfil registrada neste arquivo incorpora as decisões mais recentes do projeto para a categoria Turmas.
 
 ## Análise do estado atual
 
-- `backend/granalab/frontend/pages/menu.html` já apresenta os quatro cards decididos, com títulos e imagens: Quizzes, Videoaulas, Desmonte do Anúncio e Turmas. O conteúdo está estático; Quizzes aponta para `quizzes.html` e os outros cards usam `href="#"`, comportamento provisório aceito enquanto seus destinos não forem implementados.
+- `backend/granalab/frontend/pages/menu.html` apresenta a estrutura do catálogo; os cards são montados pelo JavaScript a partir de `GET /categorias`, mantendo os títulos, estilos e imagens definidos para o MVP.
 - `backend/granalab/frontend/resources/css/style.css` já contém estilos para a grade e os cards de categoria.
 - `scriptSQLgranalabteste.sql` cria `categoria` (`id_categoria`, `titulo`, `descricao`), as tabelas `turma` e `aluno_turma`, as relações de associação e já inclui a carga inicial das quatro categorias.
 - O back-end já possui entidades, repositórios, serviços e endpoints autenticados para consultar as categorias e as turmas do usuário.
-- O menu ainda não consulta categorias dinamicamente, não atualiza a área corrente ao selecionar uma categoria e não carrega turmas segundo o perfil autenticado.
+- O menu consulta `GET /categorias`, gera os cards a partir dos identificadores e títulos retornados e mostra estados de carregamento, vazio e erro. O card Turmas direciona Alunos e Mentores às respectivas telas, que consultam `GET /turmas`.
 - O PDF `docs/design/tela-inicial-padrao.pdf` mostra a composição horizontal para desktop e a composição vertical para celular. As duas versões exibem as mesmas quatro categorias, textos de apoio, ícones e cores: ciano para Quizzes, amarelo para Videoaulas, roxo para Desmonte do Anúncio e verde para Turmas. A versão mobile empilha os cards verticalmente; não é uma alternativa de layout ainda pendente de escolha.
 
 ## Pontos de consistência e dependências
 
-- As decisões de escopo estão definidas: quatro categorias fixas, sem CRUD; seleção na tela atual; placeholders `href="#"` permitidos enquanto os conteúdos correspondentes não estiverem implementados; e consulta de Turmas de acordo com o perfil. Não há pendência de decisão para essas tarefas.
+- As decisões de escopo estão definidas: quatro categorias fixas, sem CRUD; seleção abre o destino correspondente já existente; e a consulta de Turmas varia conforme o perfil. Não há pendência de decisão para essas tarefas.
 - A SPEC-003 ainda diverge do escopo aprovado em dois pontos de conteúdo: seu cabeçalho informa `ID: SPEC-004`, e o texto lista Campanhas/restringe o acesso a Alunos. Essa divergência documental não altera as decisões de implementação registradas aqui, mas a SPEC precisará ser sincronizada em revisão própria.
 - O esquema existente já permite obter as turmas do Aluno por `aluno_turma` e as turmas do Mentor por `turma.id_mentor`; portanto, as tarefas não dependem de mudança no modelo do banco.
-- As listagens de conteúdos de Quizzes, Videoaulas e Desmonte do Anúncio permanecem dependentes da próxima SPEC. Os `href="#"` atuais podem ser mantidos até que esses destinos sejam definidos.
+- Quizzes, Videoaulas e Desmonte do Anúncio usam os destinos existentes; a consulta de listagens de conteúdo persistidas continua dependente da SPEC-004.
 - Não há tarefa de CRUD de categorias neste arquivo.
 
 ## Tarefas
@@ -75,7 +74,7 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 #### T004 - Integrar os cards do menu ao catálogo de categorias
 
 - Camada: front-end
-- Status: Em andamento
+- Status: Concluída
 - Dependências: T002.
 - Critérios de conclusão:
   - Carregar os títulos e identificadores da API em vez de manter os títulos como fonte de dados fixa no HTML.
@@ -85,22 +84,21 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
   - Não manter cards estáticos como fallback se a consulta falhar ou retornar vazia.
   - Usar os textos de apoio apresentados no PDF como referência visual/copy dos cards, sem torná-los requisito de dados da API enquanto a SPEC não determinar persistência de descrições.
 
-#### T005 - Atualizar a área atual conforme a categoria selecionada
+#### T005 - Navegar para o conteúdo da categoria selecionada
 
 - Camada: front-end
-- Status: Em andamento
+- Status: Concluída
 - Dependências: T003 e T004.
 - Critérios de conclusão:
-  - Selecionar uma categoria deve atualizar a área de conteúdo na mesma tela, sem exigir navegação para uma nova página.
-  - Para Turmas, carregar e apresentar a resposta de T003, que já é filtrada pelo perfil autenticado.
-  - Para as outras categorias, manter provisoriamente os destinos `href="#"` enquanto as telas/listagens específicas não forem implementadas na próxima SPEC; não criar a funcionalidade futura nesta tarefa.
-  - Não apresentar uma categoria que não tenha sido retornada pela API.
+  - Selecionar uma categoria abre o destino correspondente já existente no projeto.
+  - Quizzes, Videoaulas e Desmonte do Anúncio abrem suas telas/atividade existentes; Turmas abre a tela correspondente ao perfil autenticado e carrega a resposta de T003.
+  - As ações são criadas somente para categorias retornadas pela API e associadas ao identificador estável de cada categoria.
   - Não implementar busca, prévia ou gestão de conteúdos.
 
 #### T006 - Apresentar carregamento, lista vazia e falhas
 
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T002, T003 e T004.
 - Critérios de conclusão:
   - Exibir estado de carregamento enquanto categorias ou turmas são consultadas.
@@ -112,14 +110,14 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 #### T007 - Proteger e tornar acessível a seleção de categorias
 
 - Camada: front-end
-- Status: A fazer
+- Status: Concluída
 - Dependências: T002, T004 e T005.
 - Critérios de conclusão:
-  - Direcionar usuários sem sessão válida ao login.
+  - Direcionar usuários sem sessão válida ao login e validar a sessão ao abrir diretamente as telas de Quizzes e Videoaulas.
   - Apresentar as quatro categorias tanto para Aluno quanto para Mentor; aplicar diferenças de comportamento somente após a seleção, sem substituir a autorização obrigatória no back-end.
   - Permitir selecionar cards por teclado e fornecer nome acessível para cada ação.
   - Se o usuário não selecionar categoria, manter a tela atual (FA002).
-  - Não iniciar atualização da área de conteúdo antes da identificação de uma categoria válida.
+  - Não iniciar navegação antes da identificação de uma categoria válida retornada pela API.
 
 ## Revisão de cobertura dos critérios
 
@@ -127,11 +125,11 @@ SPEC relacionada: `SPEC-003-visualizar-categoria-de-conteudo.md` — RF004. A vi
 | --- | --- |
 | Catálogo fixo com as quatro categorias do MVP | T001, T002, T004 |
 | Aluno e Mentor visualizam as quatro categorias | T002, T004 |
-| Aluno seleciona uma categoria | T005, T007 |
-| Seleção atualiza a área na tela corrente | T005 |
+| Aluno ou Mentor seleciona uma categoria | T005, T007 |
+| Seleção abre a tela/atividade correspondente | T005, T007 |
 | Aluno vê somente as turmas às quais está associado | T003, T005 |
 | Mentor vê as turmas que criou ao acessar Turmas | T003, T005, T007 |
 | Lista vazia e falhas são informadas adequadamente | T002, T003, T006 |
 | Categorias não podem ser gerenciadas pelo sistema | T001, T002 |
 
-A cobertura da seleção e da consulta de Turmas não inclui a implementação das listagens de quizzes, videoaulas ou Desmonte do Anúncio. Essas telas serão definidas pela próxima SPEC. A regra de perfil para Turmas e os nomes canônicos precisam ser refletidos na SPEC-003 para eliminar a divergência documental.
+A seleção usa os destinos das telas já existentes. A listagem de conteúdos persistidos e demais comportamentos específicos continuam no escopo da SPEC-004.

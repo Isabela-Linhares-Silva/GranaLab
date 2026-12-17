@@ -3,7 +3,58 @@
 // QUIZZES - GRANALAB
 // ==========================================
 
-(() => {
+(async () => {
+
+    const API_BASE_URL = window.GRANALAB_API_URL || window.location.origin;
+    const parametros = new URLSearchParams(window.location.search);
+    const modoDemo = parametros.get('demo') === '1';
+    const token = sessionStorage.getItem('granalab.token');
+    let usuario = null;
+
+    if (!modoDemo) {
+        if (!token) {
+            window.location.replace('../index.html');
+            return;
+        }
+
+        try {
+            usuario = JSON.parse(sessionStorage.getItem('granalab.usuario') || 'null');
+        } catch {
+            usuario = null;
+        }
+
+        if (!usuario) {
+            sessionStorage.removeItem('granalab.token');
+            sessionStorage.removeItem('granalab.usuario');
+            window.location.replace('../index.html');
+            return;
+        }
+
+        try {
+            const respostaSessao = await fetch(`${API_BASE_URL}/usuarios/me`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (respostaSessao.status === 401) {
+                sessionStorage.removeItem('granalab.token');
+                sessionStorage.removeItem('granalab.usuario');
+                window.location.replace('../index.html');
+                return;
+            }
+            if (!respostaSessao.ok) {
+                throw new Error('Não foi possível validar a sessão.');
+            }
+
+            usuario = await respostaSessao.json();
+            sessionStorage.setItem('granalab.usuario', JSON.stringify(usuario));
+        } catch {
+            window.location.replace('../index.html');
+            return;
+        }
+    }
 
     // BANCO TEMPORÁRIO DE QUESTÕES
 
@@ -201,35 +252,8 @@
     // SESSÃO DO USUÁRIO
     // ==========================================
 
-    let usuario = null;
-
-    try {
-        const token = sessionStorage.getItem('granalab.token');
-
-        const modoDemo =
-            new URLSearchParams(window.location.search)
-                .get('demo') === '1';
-
-        if (token && !modoDemo) {
-            usuario = JSON.parse(
-                sessionStorage.getItem('granalab.usuario') || 'null'
-            );
-        }
-    } catch {
-        usuario = null;
-    }
-
-    // Impede o acesso pelo perfil Mentor nesta interface
-    if (
-        usuario &&
-        String(usuario.tipoPerfil).toLowerCase() !== 'aluno'
-    ) {
-        window.location.replace('menu.html');
-        return;
-    }
-
-    // Identifica o aluno para separar os resultados locais
-    const identificador = usuario?.id ?? usuario?.email;
+    // Identifica a conta autenticada para separar os resultados locais.
+    const identificador = usuario?.idUser ?? usuario?.id ?? usuario?.email;
 
     const chaveResultados = identificador != null
         ? `granalab.quizzes.${identificador}`

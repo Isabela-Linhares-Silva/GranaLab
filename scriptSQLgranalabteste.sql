@@ -40,19 +40,22 @@ create table mentor(
 
 create table turma(
 	id_turma INT PRIMARY KEY,
-    codigo VARCHAR(100) NOT NULL,
-    titulo VARCHAR(100) NOT NULL,
+    codigo VARCHAR(6) NOT NULL,
+    titulo LONGTEXT NOT NULL,
     progresso_medio INT,
     quant_alunos INT,
     id_mentor INT NOT NULL,
+    CONSTRAINT uq_turma_codigo UNIQUE (codigo),
+    CONSTRAINT chk_turma_codigo_formato CHECK (codigo REGEXP '^[A-Za-z0-9]{6}$'),
     FOREIGN KEY (id_mentor) REFERENCES mentor(id_mentor)
 );
 
 create table aluno_turma(
 	id_aluno_turma INT PRIMARY KEY,
-    id_turma int,
-    id_aluno int,
+    id_turma INT NOT NULL,
+    id_aluno INT NOT NULL,
     porc_desempenho int,
+    CONSTRAINT uq_aluno_turma_aluno_turma UNIQUE (id_aluno, id_turma),
     FOREIGN KEY (id_turma) REFERENCES turma(id_turma),
     FOREIGN KEY (id_aluno) REFERENCES aluno(id_aluno)
 );

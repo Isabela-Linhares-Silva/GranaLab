@@ -3,9 +3,10 @@
 // VIDEOAULAS - GRANALAB
 // ==========================================
 
-(() => {
+(async () => {
 
     const $ = id => document.getElementById(id);
+    const API_BASE_URL = window.GRANALAB_API_URL || window.location.origin;
 
     const parametros = new URLSearchParams(
         window.location.search
@@ -88,15 +89,31 @@
             return;
         }
 
-        const perfil = String(usuario.tipoPerfil)
-            .toLowerCase()
-            .trim();
+        try {
+            const respostaSessao = await fetch(`${API_BASE_URL}/usuarios/me`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
 
-        if (perfil !== 'aluno') {
+            if (respostaSessao.status === 401) {
+                sessionStorage.removeItem('granalab.token');
+                sessionStorage.removeItem('granalab.usuario');
+                window.location.replace('../index.html');
+                return;
+            }
+            if (!respostaSessao.ok) {
+                throw new Error('Não foi possível validar a sessão.');
+            }
 
-            window.location.replace('menu.html');
+            usuario = await respostaSessao.json();
+            sessionStorage.setItem('granalab.usuario', JSON.stringify(usuario));
+        } catch {
+            window.location.replace('../index.html');
             return;
         }
+
     }
 
 

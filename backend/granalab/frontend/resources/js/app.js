@@ -1,6 +1,40 @@
 // Permite sobrescrever a API em ambientes separados; por padrão usa a mesma origem da página.
 const API_BASE_URL = window.GRANALAB_API_URL || window.location.origin;
 
+const APRESENTACAO_CATEGORIAS = {
+    1: {
+        titulo: 'Quizzes',
+        classe: 'card-ciano',
+        botao: 'btn-ciano-cor',
+        imagem: 'Quizzes.png',
+        descricao: 'Teste seus conhecimentos de um jeito divertido.',
+        destino: 'quizzes.html'
+    },
+    2: {
+        titulo: 'Videoaulas',
+        classe: 'card-amarelo',
+        botao: 'btn-amarelo-cor',
+        imagem: 'Videos.png',
+        descricao: 'Entenda o dinheiro com explicações simples.',
+        destino: 'videoaulas.html'
+    },
+    3: {
+        titulo: 'Desmonte do Anúncio',
+        classe: 'card-roxo',
+        botao: 'btn-roxo-cor',
+        imagem: 'Desmonte.png',
+        descricao: 'Descubra o que está por trás das promessas.',
+        destino: 'quizzes.html?quiz=anuncios'
+    },
+    4: {
+        titulo: 'Turmas',
+        classe: 'card-verde',
+        botao: 'btn-verde-cor',
+        imagem: 'Turmas.png',
+        descricao: 'Aprenda e compartilhe descobertas com sua turma.'
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const cadastro = document.getElementById('form-cadastro');
     const login = document.getElementById('form-login');
@@ -14,7 +48,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form').forEach(configurarLimpezaDeErroDeCampo);
     configurarPaginaDePerfil();
     configurarMenuPrincipal();
+    configurarLogout();
 });
+
+function configurarLogout() {
+    document.querySelectorAll('a.link-sair').forEach((link) => {
+        link.addEventListener('click', () => {
+            sessionStorage.removeItem('granalab.token');
+            sessionStorage.removeItem('granalab.usuario');
+        });
+    });
+}
 
 function configurarCadastro(form) {
     const camposAluno = document.getElementById('campos-aluno');
@@ -183,7 +227,7 @@ function configurarPaginaDePerfil() {
         });
 }
 
-function configurarMenuPrincipal() {
+async function configurarMenuPrincipal() {
     const elementoNome = document.getElementById('nome-menu');
     if (!elementoNome) return;
 
@@ -197,17 +241,12 @@ function configurarMenuPrincipal() {
     const nome = usuario.nome || '@usuario';
     elementoNome.textContent = nome;
 
-    // Direcionar para a área de turmas conforme o perfil
-
-    const linkTurmas = document.getElementById('link-turmas');
     const perfil = normalizarPerfil(usuario.tipoPerfil);
-
-    if (linkTurmas) {
-
-        linkTurmas.href = perfil === 'mentor'
-            ? 'turmasMentor.html'
-            : 'turmas.html';
-
+    if (perfil !== 'aluno' && perfil !== 'mentor') {
+        sessionStorage.removeItem('granalab.token');
+        sessionStorage.removeItem('granalab.usuario');
+        window.location.replace('../index.html');
+        return;
     }
 
     const nomeDropdown = document.getElementById('nome-dropdown-menu');
@@ -238,6 +277,118 @@ function configurarMenuPrincipal() {
             }
         });
     }
+
+    const elementosCategorias = {
+        carregando: document.getElementById('categorias-carregando'),
+        vazio: document.getElementById('categorias-vazio'),
+        erro: document.getElementById('categorias-erro'),
+        mensagemErro: document.getElementById('categorias-mensagem-erro'),
+        tentar: document.getElementById('tentar-categorias'),
+        grade: document.getElementById('grid-categorias')
+    };
+
+    if (!Object.values(elementosCategorias).every(Boolean)) return;
+
+    const carregarCategorias = async () => {
+        elementosCategorias.carregando.hidden = false;
+        elementosCategorias.vazio.hidden = true;
+        elementosCategorias.erro.hidden = true;
+        elementosCategorias.grade.hidden = true;
+        elementosCategorias.grade.setAttribute('aria-busy', 'true');
+        elementosCategorias.grade.replaceChildren();
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/categorias`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const categorias = await lerResposta(response);
+
+            if (response.status === 401) {
+                sessionStorage.removeItem('granalab.token');
+                sessionStorage.removeItem('granalab.usuario');
+                window.location.replace('../index.html');
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(mensagemDaApi(categorias, response.status));
+            }
+            if (!Array.isArray(categorias)) {
+                throw new Error('O servidor retornou uma lista de categorias inválida.');
+            }
+
+            elementosCategorias.carregando.hidden = true;
+            if (categorias.length === 0) {
+                elementosCategorias.vazio.hidden = false;
+                elementosCategorias.grade.setAttribute('aria-busy', 'false');
+                return;
+            }
+            if (categorias.length !== Object.keys(APRESENTACAO_CATEGORIAS).length) {
+                throw new Error('O catálogo de categorias está incompleto. Tente novamente.');
+            }
+
+            const idsEncontrados = new Set();
+            const cards = categorias.map((categoria) => {
+                const idCategoria = Number(categoria.idCategoria);
+                const apresentacao = APRESENTACAO_CATEGORIAS[idCategoria];
+
+                if (!apresentacao || categoria.titulo !== apresentacao.titulo || idsEncontrados.has(idCategoria)) {
+                    throw new Error('O catálogo de categorias retornou dados inesperados.');
+                }
+                idsEncontrados.add(idCategoria);
+
+                return criarCardCategoria(categoria, apresentacao, perfil);
+            });
+
+            elementosCategorias.grade.replaceChildren(...cards);
+            elementosCategorias.grade.hidden = false;
+            elementosCategorias.grade.setAttribute('aria-busy', 'false');
+        } catch (error) {
+            elementosCategorias.carregando.hidden = true;
+            elementosCategorias.grade.hidden = true;
+            elementosCategorias.grade.setAttribute('aria-busy', 'false');
+            elementosCategorias.mensagemErro.textContent = error.message
+                || 'Não foi possível carregar as categorias. Tente novamente.';
+            elementosCategorias.erro.hidden = false;
+        }
+    };
+
+    elementosCategorias.tentar.addEventListener('click', carregarCategorias);
+    await carregarCategorias();
+}
+
+function criarCardCategoria(categoria, apresentacao, perfil) {
+    const card = document.createElement('article');
+    card.className = `card-categoria ${apresentacao.classe}`;
+
+    const imagem = document.createElement('img');
+    imagem.src = `../resources/img/${apresentacao.imagem}`;
+    imagem.alt = '';
+    imagem.className = 'categoria-img';
+    imagem.loading = 'lazy';
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = categoria.titulo;
+
+    const descricao = document.createElement('p');
+    descricao.textContent = apresentacao.descricao;
+
+    const explorar = document.createElement('a');
+    explorar.className = `btn-explorar ${apresentacao.botao}`;
+    explorar.textContent = 'Explorar →';
+    explorar.setAttribute('aria-label', `Explorar categoria ${categoria.titulo}`);
+
+    if (Number(categoria.idCategoria) === 4) {
+        explorar.href = perfil === 'mentor' ? 'turmasMentor.html' : 'turmas.html';
+    } else {
+        explorar.href = apresentacao.destino;
+    }
+
+    card.append(imagem, titulo, descricao, explorar);
+    return card;
 }
 
 async function enviarFormulario({ form, button, message, url, payload, successMessage, onSuccess }) {

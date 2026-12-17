@@ -137,6 +137,7 @@
         document.getElementById('aviso-atividades');
 
     let minhasTurmas = [];
+    let enviandoMatricula = false;
 
     const chaveDemo = 'granalab.turmas.demonstracao';
 
@@ -384,6 +385,10 @@
 
     modalTurma.addEventListener('click', evento => {
 
+        if (enviandoMatricula) {
+            return;
+        }
+
         if (evento.target !== modalTurma) {
             return;
         }
@@ -401,10 +406,16 @@
         }
     });
 
+    modalTurma.addEventListener('cancel', evento => {
+        if (enviandoMatricula) {
+            evento.preventDefault();
+        }
+    });
+
 
     // ENTRAR EM UMA TURMA PELO CÓDIGO
 
-    formEntrar.addEventListener('submit', evento => {
+    formEntrar.addEventListener('submit', async evento => {
 
         evento.preventDefault();
 
@@ -422,63 +433,136 @@
             return;
         }
 
-        // A API de matrícula ainda não está disponível.
-        if (!modoDemo) {
+        if (modoDemo) {
 
-            mostrarMensagem(
-                mensagemCodigo,
-                'A entrada em turmas ainda não está disponível no servidor.'
+            // Matrícula fictícia, somente para testar o frontend.
+            const turma = turmasDemo.find(item =>
+                item.codigo === codigo.toUpperCase()
             );
 
+            if (!turma) {
+
+                mostrarMensagem(
+                    mensagemCodigo,
+                    'Código inválido. Confira e tente novamente.'
+                );
+
+                return;
+            }
+
+            const jaParticipa = minhasTurmas.some(item =>
+                item.idTurma === turma.idTurma
+            );
+
+            if (jaParticipa) {
+
+                mostrarMensagem(
+                    mensagemCodigo,
+                    'Você já participa desta turma.'
+                );
+
+                return;
+            }
+
+            minhasTurmas.push(turma);
+
+            try {
+
+                sessionStorage.setItem(
+                    chaveDemo,
+                    JSON.stringify(
+                        minhasTurmas.map(item => item.idTurma)
+                    )
+                );
+
+            } catch {
+                // A demonstração continua funcionando em memória.
+            }
+
+            fecharModal();
+            renderizarTurmas();
+            mostrarMensagem(mensagemTurmas, 'Você entrou na turma com sucesso.');
             return;
         }
 
-        // Matrícula fictícia, somente para testar o frontend
-        const turma = turmasDemo.find(item =>
-            item.codigo === codigo.toUpperCase()
-        );
+        if (enviandoMatricula) return;
 
-        if (!turma) {
+        enviandoMatricula = true;
+        const botaoEnviar = formEntrar.querySelector('button[type="submit"]');
+        const botaoFechar = document.getElementById('fechar-modal');
+        const textoOriginal = botaoEnviar.textContent;
 
-            mostrarMensagem(
-                mensagemCodigo,
-                'Código inválido. Confira e tente novamente.'
-            );
-
-            return;
-        }
-
-        const jaParticipa = minhasTurmas.some(item =>
-            item.idTurma === turma.idTurma
-        );
-
-        if (jaParticipa) {
-
-            mostrarMensagem(
-                mensagemCodigo,
-                'Você já participa desta turma.'
-            );
-
-            return;
-        }
-
-        minhasTurmas.push(turma);
+        botaoEnviar.disabled = true;
+        botaoEnviar.textContent = 'Entrando...';
+        botaoFechar.disabled = true;
+        formEntrar.setAttribute('aria-busy', 'true');
 
         try {
+            const resposta = await fetch(`${API_BASE_URL}/turmas/entrar`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ codigo })
+            });
 
-            sessionStorage.setItem(
-                chaveDemo,
-                JSON.stringify(
-                    minhasTurmas.map(item => item.idTurma)
-                )
+            if (resposta.status === 401) {
+                sessionStorage.removeItem('granalab.token');
+                sessionStorage.removeItem('granalab.usuario');
+                window.location.replace('../index.html');
+                return;
+            }
+
+            let dados;
+            try {
+                dados = await resposta.json();
+            } catch {
+                dados = null;
+            }
+
+            if (!resposta.ok) {
+                const mensagensPorCodigo = {
+                    EX001: 'Informe o código da turma.',
+                    EX002: 'Código inválido. Confira e tente novamente.',
+                    EX004: 'Você já participa desta turma.',
+                    EX005: 'Não foi possível concluir sua entrada. Tente novamente.',
+                    EX006: 'Falha na comunicação com o sistema. Tente novamente.',
+                    EX007: 'Sua sessão expirou. Faça login novamente.'
+                };
+                const mensagem = mensagensPorCodigo[dados?.codigo]
+                    || dados?.erro
+                    || 'Não foi possível entrar na turma. Tente novamente.';
+                throw new Error(mensagem);
+            }
+
+            if (dados?.idTurma == null || !dados?.titulo) {
+                throw new Error('O servidor não retornou os dados da turma. Tente atualizar a lista.');
+            }
+
+            minhasTurmas.push(dados);
+            renderizarTurmas();
+            fecharModal();
+            mostrarMensagem(
+                mensagemTurmas,
+                `Você entrou na turma “${dados.titulo}” com sucesso.`
             );
 
-        } catch {
-            // A demonstração continua funcionando em memória.
+        } catch (erro) {
+            mostrarMensagem(
+                mensagemCodigo,
+                erro instanceof TypeError
+                    ? 'Não foi possível comunicar com o sistema. Tente novamente.'
+                    : erro.message || 'Não foi possível comunicar com o sistema. Tente novamente.'
+            );
+        } finally {
+            enviandoMatricula = false;
+            botaoEnviar.disabled = false;
+            botaoEnviar.textContent = textoOriginal;
+            botaoFechar.disabled = false;
+            formEntrar.removeAttribute('aria-busy');
         }
-
-        fecharModal();
-        renderizarTurmas();
     });
 
 
